@@ -604,7 +604,7 @@
     // "Today" = the date this page was generated, not the newest date in the
     // data, so yesterday's picks never show as today's. Example mode uses the
     // latest sample date.
-    const runDate = '2026-11-30T09:00:24.742200'.slice(0, 10);
+    const runDate = '2026-11-30T09:00:57.845223'.slice(0, 10);
     const latestDate = sorted.length ? dayOf(sorted[sorted.length - 1].date) : null;
     const todayDate = isExample ? latestDate : runDate;
     const today = picks.filter(p => dayOf(p.date) === todayDate);
@@ -730,7 +730,7 @@
   if (savedTab === 'leans') showTab('leans');
   renderLeans(EMBEDDED_LEANS);
 
-  const GENERATED_AT_ISO = '2026-11-30T09:00:24.742200';
+  const GENERATED_AT_ISO = '2026-11-30T09:00:57.845223';
   const STALE_HOURS = 36;  // updates once a day: allows one missed day before flagging
 
   const statusPill = document.getElementById('statusPill');
