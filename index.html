@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Locked Rule Tracker</title>
+<title>EdgeFinder | College Basketball Picks, Tracked</title>
+<meta name="description" content="Free college basketball picks against the spread from a data model. It bets only when its projected margin differs from the betting line by more than 4 points. Every pick is posted and tracked, wins and losses.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EdgeFinder">
+<meta property="og:title" content="EdgeFinder: College Basketball Picks, Tracked">
+<meta property="og:description" content="Model-driven college basketball spread picks. Full record, units and ROI, with every pick logged before tip-off and never deleted.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="EdgeFinder: College Basketball Picks, Tracked">
+<meta name="twitter:description" content="Model-driven college basketball spread picks. Full record, units and ROI, with every pick logged before tip-off and never deleted.">
+
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1320" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23d9822b' stroke='%2312172a' stroke-width='3'/%3E%3Cpath d='M3 32h58M32 3v58M12 11c9 9 9 33 0 42M52 11c-9 9-9 33 0 42' fill='none' stroke='%2312172a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -15,11 +27,11 @@
     --line: #dfe4ee;
     --text-primary: #12172a;
     --text-secondary: #4c5568;
-    --text-muted: #8791a3;
-    --accent: #b8791f;
+    --text-muted: #6f7a8e;
+    --accent: #a86c14;
     --accent-ink: #ffffff;
-    --good: #1f9e82;
-    --critical: #e0503c;
+    --good: #16866e;
+    --critical: #d0412d;
     --neutral-status: #4f6bb0;
     --shadow: 0 1px 2px rgba(18,23,42,0.06), 0 8px 24px -12px rgba(18,23,42,0.14);
   }
@@ -31,7 +43,7 @@
       --line: rgba(255,255,255,0.09);
       --text-primary: #eef1f8;
       --text-secondary: #a9b2c6;
-      --text-muted: #6d7691;
+      --text-muted: #7f88a2;
       --accent: #d9a441;
       --accent-ink: #14100a;
       --good: #34b895;
@@ -42,32 +54,30 @@
   }
 
   * { box-sizing: border-box; }
-  /* Without this, [hidden] loses the cascade to any element's own
-     display:flex/grid class of equal specificity (found via an actual
-     render test, 2026-09-08 -- .example-banner{display:flex} was
-     silently overriding [hidden]{display:none} and showing the banner
-     even with the hidden attribute correctly set in the DOM). Artifact
-     publishing injects this automatically; a plain static file like
-     this one does not, so it needs to be explicit. */
+  /* [hidden] must beat element display rules (e.g. .example-banner's display:flex). */
   [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text-primary);
     font-family: "Barlow", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
+  a { color: var(--accent); }
   img { max-width: 100%; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
 
   .display { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 700; letter-spacing: 0.01em; text-wrap: balance; }
   .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
   .eyebrow { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
 
   header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
-  .brand h1 { font-size: 34px; line-height: 1.05; margin: 2px 0 6px; }
-  .brand p { margin: 0; color: var(--text-secondary); font-size: 14.5px; max-width: 46ch; }
-  .status-block { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .brand { min-width: 0; }
+  .brand h1 { font-size: 36px; line-height: 1.05; margin: 2px 0 8px; overflow-wrap: anywhere; }
+  .brand p { margin: 0; color: var(--text-secondary); font-size: 14.5px; line-height: 1.5; max-width: 60ch; }
+  .status-block { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
@@ -78,48 +88,66 @@
   .pill.stale { border-color: var(--critical); color: var(--critical); font-weight: 700; }
   .pill.stale .dot { background: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 25%, transparent); }
   .synced-at { font-size: 12px; color: var(--text-muted); }
+  .follow {
+    display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    background: var(--text-primary); color: var(--bg);
+  }
+  .follow:hover { opacity: 0.88; }
+  .follow svg { width: 14px; height: 14px; fill: currentColor; }
 
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
   .tile {
     background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px 18px; box-shadow: var(--shadow);
+    padding: 16px 18px; box-shadow: var(--shadow); min-width: 0;
   }
   .tile .eyebrow { margin-bottom: 8px; }
-  .tile .num { font-size: 30px; line-height: 1; }
+  .tile .num { font-size: 30px; line-height: 1; white-space: nowrap; }
   .tile .sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; }
   .tile .num.good { color: var(--good); }
   .tile .num.critical { color: var(--critical); }
 
-  .main-grid { display: grid; grid-template-columns: 1.05fr 1.4fr; gap: 16px; margin-bottom: 16px; align-items: stretch; }
+  .main-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.4fr); gap: 16px; margin-bottom: 16px; align-items: stretch; }
+  .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
   .panel {
     background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-    box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; min-width: 0;
   }
-  .panel-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .stack > * + * { margin-top: 16px; }
+  .panel-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .panel-head h2 { font-size: 19px; margin: 0; }
   .panel-head .count { font-size: 12.5px; color: var(--text-muted); }
-  .panel-body { padding: 14px 18px 18px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .panel-body { padding: 14px 18px 18px; flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .panel-note { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; line-height: 1.5; }
 
   .pick-list { display: flex; flex-direction: column; gap: 10px; }
   .pick-card { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; background: var(--surface-2); }
-  .pick-card .matchup { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-  .pick-card .line { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--text-secondary); }
+  .pick-card .matchup { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .pick-card .line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); }
   .pick-card .spread { color: var(--accent); font-weight: 600; }
 
   .chart-wrap { flex: 1; display: flex; flex-direction: column; min-height: 220px; }
   svg.chart { width: 100%; height: 100%; overflow: visible; }
   .chart-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-muted); font-size: 13.5px; padding: 20px; }
+  td.chart-empty { display: table-cell; text-align: left; }
+  .leans-empty { padding: 28px 8px; }
 
-  .table-wrap { overflow-x: auto; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   table.history { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+  table.history.compact { min-width: 0; }
+  table.history td.date-cell { white-space: nowrap; }
   table.history th {
     text-align: left; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
     color: var(--text-muted); font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--line);
-    background: var(--surface-2); position: sticky; top: 0;
+    background: var(--surface-2); white-space: nowrap;
   }
   table.history td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
   table.history tr:last-child td { border-bottom: none; }
-  table.history .num-cell { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  table.history tr.total-row td { font-weight: 600; border-top: 1px solid var(--line); background: var(--surface-2); }
+  table.history .num-cell { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.history th.r, table.history td.r { text-align: right; }
+  .pos { color: var(--good); }
+  .neg { color: var(--critical); }
   .status-chip {
     display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px;
     font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
@@ -130,7 +158,7 @@
   .status-chip.pending { color: var(--text-muted); background: var(--surface-2); }
 
   .example-banner {
-    display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface-2);
     border: 1px dashed var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;
     font-size: 13.5px; color: var(--text-secondary);
   }
@@ -141,7 +169,7 @@
   }
 
   .highlight-banner {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     background: color-mix(in srgb, var(--accent) 12%, var(--surface));
     border-left: 3px solid var(--accent); border-radius: 8px;
     padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; color: var(--text-secondary);
@@ -149,9 +177,9 @@
   .highlight-banner strong { color: var(--text-primary); font-family: "IBM Plex Mono", monospace; }
   .highlight-icon { font-size: 16px; }
 
-  .tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .tab {
-    appearance: none; background: none; border: none; cursor: pointer;
+    appearance: none; background: none; border: none; cursor: pointer; white-space: nowrap;
     font: inherit; font-size: 14.5px; font-weight: 600; color: var(--text-muted);
     padding: 9px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px;
   }
@@ -162,7 +190,7 @@
   .leans-note { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; line-height: 1.5; }
   .leans-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
   .leans-tools input {
-    flex: 1; min-width: 180px; font: inherit; font-size: 14px; padding: 8px 11px;
+    flex: 1 1 220px; min-width: min(220px, 100%); max-width: 420px; font: inherit; font-size: 16px; padding: 8px 11px;
     border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--text-primary);
   }
   .leans-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
@@ -173,14 +201,36 @@
   .strength-chip.moderate { color: var(--text-secondary); background: var(--surface-2); }
   .strength-chip.slight { color: var(--text-muted); background: transparent; border: 1px solid var(--line); }
 
-  footer.foot { margin-top: 22px; font-size: 12px; color: var(--text-muted); text-align: center; }
+  .how { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .how li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+  .how li strong { color: var(--text-primary); }
+  .how .n {
+    width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  footer.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+  footer.foot p { margin: 0 0 8px; max-width: 80ch; }
+  footer.foot .rg { color: var(--text-secondary); }
+  footer.foot .rg strong { color: var(--text-primary); }
 
   @media (max-width: 860px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .highlight-banner { flex-wrap: wrap; }
-    .main-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .main-grid, .split-grid { grid-template-columns: minmax(0, 1fr); }
     header.top { align-items: flex-start; }
     .status-block { align-items: flex-start; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 20px 16px 40px; }
+    .brand h1 { font-size: 30px; }
+    .stats { gap: 10px; }
+    .tile { padding: 14px 14px; }
+    .tile .num { font-size: 24px; }
+    .panel-head { padding: 14px 14px 10px; }
+    .panel-body { padding: 12px 14px 16px; }
+    table.history td, table.history th { padding: 8px 9px; }
+    table.history.compact { font-size: 12.5px; }
+    table.history.compact td, table.history.compact th { padding: 8px 6px; }
   }
 </style>
 </head>
@@ -188,69 +238,73 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <p class="eyebrow">College Basketball &middot; Spread Model</p>
-      <h1 class="display">Locked Rule Tracker</h1>
-      <p>Bets flagged where the model's predicted margin disagrees with the closing spread by more than 4 points &mdash; the one rule this project has validated on genuinely out-of-sample data.</p>
+      <p class="eyebrow">College Basketball &middot; Against the Spread</p>
+      <h1 class="display">EdgeFinder</h1>
+      <p>Free picks from a data model that projects every game&rsquo;s final margin and compares it to the betting line. It only bets when the two differ by more than 4 points. Every pick is posted here and tracked, wins and losses.</p>
     </div>
     <div class="status-block">
+      <a class="follow" id="followLink" href="https://x.com/" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span>Follow @</span>
+      </a>
       <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Checking&hellip;</span></span>
-      <span class="synced-at mono" id="syncedAt">generated 2026-11-30 08:22</span>
+      <span class="synced-at mono" id="syncedAt">updated Nov 30, 2026 9:00 AM</span>
     </div>
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tabTracker" aria-selected="true" aria-controls="viewTracker">Tracker</button>
+    <button class="tab" role="tab" id="tabTracker" aria-selected="true" aria-controls="viewTracker">Record &amp; Picks</button>
     <button class="tab" role="tab" id="tabLeans" aria-selected="false" aria-controls="viewLeans">All Game Leans<span class="tab-count" id="leansTabCount"></span></button>
   </nav>
 
   <div id="viewTracker" role="tabpanel" aria-labelledby="tabTracker">
   <div id="exampleBanner" class="example-banner" hidden>
     <span class="example-tag">Example</span>
-    <span>No real picks yet &mdash; <strong>the 2026-27 season hasn't tipped off.</strong> The layout below shows what this page will look like once results start coming in.</span>
+    <span>No real picks yet &mdash; <strong>the season hasn&rsquo;t tipped off.</strong> The numbers below are sample data showing how this page will look once results come in.</span>
   </div>
 
-  <section class="stats">
+  <section class="stats" aria-label="Season summary">
     <div class="tile">
       <div class="eyebrow">Record</div>
       <div class="num mono" id="statRecord">&mdash;</div>
       <div class="sub">win&#8211;loss&#8211;push</div>
     </div>
     <div class="tile">
-      <div class="eyebrow">ROI</div>
-      <div class="num mono" id="statRoi">&mdash;</div>
-      <div class="sub">on units staked</div>
+      <div class="eyebrow">Units</div>
+      <div class="num mono" id="statUnits">&mdash;</div>
+      <div class="sub" id="statRoiSub">profit at &minus;110</div>
     </div>
     <div class="tile">
-      <div class="eyebrow">Bankroll</div>
-      <div class="num mono" id="statBankroll">&mdash;</div>
-      <div class="sub">at 1% of bankroll per unit</div>
+      <div class="eyebrow">ROI</div>
+      <div class="num mono" id="statRoi">&mdash;</div>
+      <div class="sub">return on units risked</div>
     </div>
     <div class="tile">
       <div class="eyebrow">Streak</div>
       <div class="num mono" id="statStreak">&mdash;</div>
-      <div class="sub" id="statStreakSub">current run</div>
+      <div class="sub" id="statStreakSub">by day</div>
     </div>
     <div class="tile">
       <div class="eyebrow">Tracking since</div>
       <div class="num mono" id="statSince">&mdash;</div>
-      <div class="sub">first graded pick</div>
+      <div class="sub" id="statSinceSub">first pick</div>
     </div>
   </section>
 
   <div class="highlight-banner" id="highlightBanner" hidden>
-    <span class="highlight-icon">🔥</span>
+    <span class="highlight-icon" aria-hidden="true">🔥</span>
     <span>Best pick this season: <strong id="highlightText"></strong></span>
   </div>
 
   <div class="highlight-banner" id="formBanner" hidden>
-    <span class="highlight-icon">📈</span>
+    <span class="highlight-icon" aria-hidden="true">📈</span>
     <span id="formLabel">Recent form: <strong id="formText"></strong></span>
   </div>
 
   <div class="main-grid">
     <div class="panel">
       <div class="panel-head">
-        <h2>Today&rsquo;s Picks</h2>
+        <h2>Today&rsquo;s Official Picks</h2>
         <span class="count" id="todayCount">0 games</span>
       </div>
       <div class="panel-body">
@@ -267,21 +321,72 @@
     </div>
   </div>
 
+  <div class="split-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>By Month</h2>
+        <span class="count">graded picks</span>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="history compact">
+            <thead><tr><th>Month</th><th>Record</th><th class="r">Units</th><th class="r">ROI</th></tr></thead>
+            <tbody id="monthBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>By Model Edge</h2>
+        <span class="count">bigger edge, bigger bet</span>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="history compact">
+            <thead><tr><th>Edge</th><th>Record</th><th class="r">Win %</th><th class="r">Units</th><th class="r">ROI</th></tr></thead>
+            <tbody id="edgeBody"></tbody>
+          </table>
+        </div>
+        <p class="panel-note">Edge is how far the model&rsquo;s projected margin is from the betting line, in points. Bet size grows with the edge: 1 unit at 4 points, 2 units at 6, capped at 3 units, so this also shows results by bet size.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
   <div class="panel">
     <div class="panel-head">
-      <h2>History</h2>
-      <span class="count" id="historyCount">0 rows</span>
+      <h2>Every Pick</h2>
+      <span class="count" id="historyCount">0 picks</span>
     </div>
-    <div class="panel-body table-wrap">
-      <table class="history">
-        <thead>
-          <tr>
-            <th>Date</th><th>Matchup</th><th>Pick</th><th>Disagreement</th><th>Stake</th><th>Result</th><th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="historyBody"></tbody>
-      </table>
+    <div class="panel-body">
+      <div class="table-wrap">
+        <table class="history">
+          <thead>
+            <tr>
+              <th>Date</th><th>Matchup</th><th>Official pick</th><th>Model edge (pts)</th><th>Units</th><th>Final score</th><th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
     </div>
+  </div>
+
+  <div class="panel" id="transparency">
+    <div class="panel-head">
+      <h2>How It Works &amp; Transparency</h2>
+    </div>
+    <div class="panel-body">
+      <ol class="how">
+        <li><span class="n">1</span><span><strong>The model projects every game.</strong> It estimates each game&rsquo;s final margin from team efficiency data and compares that to the betting line.</span></li>
+        <li><span class="n">2</span><span><strong>It only bets big disagreements.</strong> A game becomes an official pick only when the projection and the line differ by more than 4 points. Most days that&rsquo;s a handful of games, some days none.</span></li>
+        <li><span class="n">3</span><span><strong>Bet size follows the edge.</strong> 1 unit at a 4-point edge, plus half a unit for each extra point, up to 3 units. Profit assumes standard &minus;110 odds.</span></li>
+        <li><span class="n">4</span><span><strong>Nothing gets hidden.</strong> Every official pick is logged before tip-off and never deleted or edited afterward. Wins, losses and pushes all stay on this page, graded against the line the pick was made at.</span></li>
+      </ol>
+    </div>
+  </div>
   </div>
 
   </div><!-- /viewTracker -->
@@ -293,15 +398,16 @@
         <span class="count" id="leansCount">0 games</span>
       </div>
       <div class="panel-body">
-        <p class="leans-note">Which side the model leans on every game it scored today, biggest edge first. <strong>For reference only:</strong> these aren't picks and aren't tracked or graded. Only games marked <em>Official pick</em> count toward the record. Leans under 4 points haven't beaten the market in testing (about 52% against the spread, below break-even).</p>
+        <p class="leans-note">Which side the model leans on every game it projected today, biggest edge first. <strong>For reference only:</strong> leans are not picks and are not tracked or graded. Only games marked <em>Official pick</em> count toward the record. A few games with an edge over 4 points don&rsquo;t become official picks because the model&rsquo;s secondary check didn&rsquo;t confirm them. Smaller edges, under 4 points, haven&rsquo;t been enough to beat the sportsbook&rsquo;s cut in past seasons.</p>
         <div class="leans-tools">
           <input type="search" id="leansSearch" placeholder="Find a team&hellip;" aria-label="Find a team">
-          <div class="leans-legend"><span>Edge = model margin vs. the line, in points</span></div>
+          <div class="leans-legend"><span>Edge = model&rsquo;s projected margin vs. the line, in points</span></div>
         </div>
-        <div class="table-wrap">
+        <div class="chart-empty leans-empty" id="leansEmpty" hidden></div>
+        <div class="table-wrap" id="leansTableWrap">
           <table class="history">
             <thead>
-              <tr><th>Lean</th><th>Matchup</th><th>Line</th><th>Model says</th><th>Edge</th><th>Strength</th></tr>
+              <tr><th>Lean</th><th>Matchup</th><th>Line</th><th>Model projects</th><th>Edge (pts)</th><th>Strength</th></tr>
             </thead>
             <tbody id="leansBody"></tbody>
           </table>
@@ -311,40 +417,49 @@
   </div>
 
   <footer class="foot">
-    Regenerated automatically by the local pipeline &mdash; always reflects the latest run of run_daily.py, no manual sync needed.
+    <p>EdgeFinder &middot; updated daily &middot; last update Nov 30, 2026 9:00 AM. Results are shown in units (1 unit = one standard bet) and assume &minus;110 odds.</p>
+    <p class="rg"><strong>For entertainment and information only.</strong> Nothing here is financial or betting advice, and past results don&rsquo;t guarantee future ones. Sports betting involves risk; never bet more than you can afford to lose. You must be 21+ (or the legal age where you live) to bet. If you or someone you know has a gambling problem, call <a href="tel:+18004262537">1-800-GAMBLER</a> or visit <a href="https://www.1800gambler.net/" target="_blank" rel="noopener">1800gambler.net</a>.</p>
   </footer>
 </div>
 
 <script>
 (function () {
-  // Embedded at generation time by build_dashboard.py -- this page has no
-  // live data source of its own (unlike the earlier Claude-Artifact
-  // version), by design: it needs to work with zero dependency on any
-  // Claude session being available, since that's not guaranteed once the
-  // season starts. Every run of run_daily.py regenerates this file fresh.
+  // Data is embedded when the page is generated; the page fetches nothing at runtime.
   const EMBEDDED_PICKS = [{"date": "2026-11-04", "team": "Butler", "opp": "Fairleigh Dickinson", "spread": -26.5, "disagreement": 4.952935791225237, "pick": "Butler", "pick_spread": -26.5, "stake_units": 1.476467895612618, "status": "WIN", "actual_result": "Butler 99 - Fairleigh Dickinson 65"}, {"date": "2026-11-05", "team": "Rider", "opp": "New Hampshire", "spread": -1.5, "disagreement": -9.831051337947029, "pick": "New Hampshire", "pick_spread": 1.5, "stake_units": 3.0, "status": "WIN", "actual_result": "Rider 55 - New Hampshire 66"}, {"date": "2026-11-05", "team": "Indiana", "opp": "Bellarmine", "spread": -27.5, "disagreement": 9.26194450834516, "pick": "Indiana", "pick_spread": -27.5, "stake_units": 3.0, "status": "LOSS", "actual_result": "Indiana 92 - Bellarmine 69"}, {"date": "2026-11-05", "team": "Penn St.", "opp": "Chattanooga", "spread": -12.0, "disagreement": 8.177559795959198, "pick": "Penn St.", "pick_spread": -12.0, "stake_units": 3.0, "status": "LOSS", "actual_result": "Penn St. 97 - Chattanooga 93"}, {"date": "2026-11-05", "team": "Seton Hall", "opp": "LIU", "spread": -17.5, "disagreement": 5.679907651115798, "pick": "Seton Hall", "pick_spread": -17.5, "stake_units": 1.839953825557899, "status": "LOSS", "actual_result": "Seton Hall 67 - LIU 60"}, {"date": "2026-11-05", "team": "Alcorn St.", "opp": "Howard", "spread": 9.5, "disagreement": -4.921039706020478, "pick": "Howard", "pick_spread": -9.5, "stake_units": 1.460519853010239, "status": "WIN", "actual_result": "Alcorn St. 83 - Howard 94"}, {"date": "2026-11-05", "team": "Syracuse", "opp": "Central Connecticut", "spread": -22.5, "disagreement": 4.216315907850312, "pick": "Syracuse", "pick_spread": -22.5, "stake_units": 1.108157953925156, "status": "WIN", "actual_result": "Syracuse 102 - Central Connecticut 49"}, {"date": "2026-11-05", "team": "Mississippi St.", "opp": "Northwestern St.", "spread": -20.5, "disagreement": 4.196580319635117, "pick": "Mississippi St.", "pick_spread": -20.5, "stake_units": 1.098290159817559, "status": "WIN", "actual_result": "Mississippi St. 82 - Northwestern St. 44"}, {"date": "2026-11-06", "team": "Michigan", "opp": "Connecticut", "spread": 7.5, "disagreement": 9.034093230301249, "pick": "Michigan", "pick_spread": 7.5, "stake_units": 3.0, "status": "LOSS", "actual_result": "Michigan 77 - Connecticut 85"}, {"date": "2026-11-06", "team": "Purdue", "opp": "Valparaiso", "spread": -19.5, "disagreement": -8.674614773698048, "pick": "Valparaiso", "pick_spread": 19.5, "stake_units": 3.0, "status": "WIN", "actual_result": "Purdue 80 - Valparaiso 83"}, {"date": "2026-11-06", "team": "Kentucky", "opp": "James Madison", "spread": -25.5, "disagreement": -6.091656805960916, "pick": "James Madison", "pick_spread": 25.5, "stake_units": 2.045828402980458, "status": "WIN", "actual_result": "Kentucky 89 - James Madison 80"}, {"date": "2026-11-06", "team": "Clemson", "opp": "American", "spread": -16.5, "disagreement": 6.060262710871569, "pick": "Clemson", "pick_spread": -16.5, "stake_units": 2.030131355435785, "status": "LOSS", "actual_result": "Clemson 82 - American 73"}, {"date": "2026-11-06", "team": "UCF", "opp": "Yale", "spread": -9.5, "disagreement": 5.385979741263672, "pick": "UCF", "pick_spread": -9.5, "stake_units": 1.692989870631836, "status": "WIN", "actual_result": "UCF 87 - Yale 75"}, {"date": "2026-11-06", "team": "Miami FL", "opp": "Wagner", "spread": -36.5, "disagreement": -5.276267219492144, "pick": "Wagner", "pick_spread": 36.5, "stake_units": 1.638133609746072, "status": "WIN", "actual_result": "Miami FL 83 - Wagner 57"}, {"date": "2026-11-06", "team": "Xavier", "opp": "Eastern Michigan", "spread": -24.0, "disagreement": -5.193421238422136, "pick": "Eastern Michigan", "pick_spread": 24.0, "stake_units": 1.596710619211068, "status": "WIN", "actual_result": "Xavier 76 - Eastern Michigan 53"}, {"date": "2026-11-06", "team": "West Virginia", "opp": "Stetson", "spread": -24.5, "disagreement": 4.817317562429032, "pick": "West Virginia", "pick_spread": -24.5, "stake_units": 1.408658781214516, "status": "WIN", "actual_result": "West Virginia 91 - Stetson 53"}, {"date": "2026-11-07", "team": "Rhode Island", "opp": "Monmouth", "spread": -6.0, "disagreement": 8.734786428862009, "pick": "Rhode Island", "pick_spread": -6.0, "stake_units": 3.0, "status": "WIN", "actual_result": "Rhode Island 84 - Monmouth 66"}, {"date": "2026-11-07", "team": "Bucknell", "opp": "Old Dominion", "spread": 4.5, "disagreement": -7.962023862080683, "pick": "Old Dominion", "pick_spread": -4.5, "stake_units": 2.981011931040341, "status": "WIN", "actual_result": "Bucknell 62 - Old Dominion 82"}, {"date": "2026-11-07", "team": "Davidson", "opp": "Mercer", "spread": -11.0, "disagreement": 5.243557939559299, "pick": "Davidson", "pick_spread": -11.0, "stake_units": 1.621778969779649, "status": "WIN", "actual_result": "Davidson 88 - Mercer 76"}, {"date": "2026-11-07", "team": "UTSA", "opp": "VMI", "spread": -4.5, "disagreement": 5.086221199935837, "pick": "UTSA", "pick_spread": -4.5, "stake_units": 1.543110599967918, "status": "LOSS", "actual_result": "UTSA 70 - VMI 68"}, {"date": "2026-11-08", "team": "UTEP", "opp": "Incarnate Word", "spread": -10.5, "disagreement": 6.192855200305633, "pick": "UTEP", "pick_spread": -10.5, "stake_units": 2.096427600152817, "status": "WIN", "actual_result": "UTEP 79 - Incarnate Word 60"}, {"date": "2026-11-08", "team": "Tennessee Tech", "opp": "Western Kentucky", "spread": 3.0, "disagreement": -5.639529547164507, "pick": "Western Kentucky", "pick_spread": -3.0, "stake_units": 1.819764773582254, "status": "LOSS", "actual_result": "Tennessee Tech 97 - Western Kentucky 94"}, {"date": "2026-11-09", "team": "Clemson", "opp": "North Dakota", "spread": -21.5, "disagreement": 5.476520460714969, "pick": "Clemson", "pick_spread": -21.5, "stake_units": 1.738260230357485, "status": "LOSS", "actual_result": "Clemson 92 - North Dakota 77"}, {"date": "2026-11-09", "team": "Bowling Green", "opp": "Cleveland St.", "spread": -13.0, "disagreement": 4.654190115552694, "pick": "Bowling Green", "pick_spread": -13.0, "stake_units": 1.327095057776347, "status": "WIN", "actual_result": "Bowling Green 95 - Cleveland St. 79"}, {"date": "2026-11-10", "team": "Arkansas St.", "opp": "Tennessee Martin", "spread": -5.0, "disagreement": 8.44224504052461, "pick": "Arkansas St.", "pick_spread": -5.0, "stake_units": 3.0, "status": "LOSS", "actual_result": "Arkansas St. 65 - Tennessee Martin 82"}, {"date": "2026-11-10", "team": "UCF", "opp": "South Alabama", "spread": -14.5, "disagreement": 6.719666322913341, "pick": "UCF", "pick_spread": -14.5, "stake_units": 2.35983316145667, "status": "LOSS", "actual_result": "UCF 76 - South Alabama 69"}, {"date": "2026-11-10", "team": "Villanova", "opp": "La Salle", "spread": -23.0, "disagreement": -4.628981949348223, "pick": "La Salle", "pick_spread": 23.0, "stake_units": 1.314490974674111, "status": "WIN", "actual_result": "Villanova 80 - La Salle 59"}, {"date": "2026-11-10", "team": "Duquesne", "opp": "Washington St.", "spread": -3.5, "disagreement": 4.470596362713886, "pick": "Duquesne", "pick_spread": -3.5, "stake_units": 1.235298181356943, "status": "LOSS", "actual_result": "Duquesne 72 - Washington St. 71"}, {"date": "2026-11-11", "team": "Saint Joseph's", "opp": "South Florida", "spread": 8.0, "disagreement": 6.76390978164572, "pick": "Saint Joseph's", "pick_spread": 8.0, "stake_units": 2.38195489082286, "status": "WIN", "actual_result": "Saint Joseph's 83 - South Florida 80"}, {"date": "2026-11-11", "team": "St. Bonaventure", "opp": "Cornell", "spread": -8.5, "disagreement": 5.580702990152666, "pick": "St. Bonaventure", "pick_spread": -8.5, "stake_units": 1.790351495076333, "status": "WIN", "actual_result": "St. Bonaventure 88 - Cornell 64"}, {"date": "2026-11-11", "team": "Michigan", "opp": "Marquette", "spread": -3.5, "disagreement": -5.538601435001786, "pick": "Marquette", "pick_spread": 3.5, "stake_units": 1.769300717500893, "status": "LOSS", "actual_result": "Michigan 84 - Marquette 70"}, {"date": "2026-11-11", "team": "Seattle", "opp": "UTSA", "spread": -17.0, "disagreement": -4.484572826971466, "pick": "UTSA", "pick_spread": 17.0, "stake_units": 1.242286413485733, "status": "WIN", "actual_result": "Seattle 59 - UTSA 86"}, {"date": "2026-11-12", "team": "BYU", "opp": "Montana St.", "spread": -23.5, "disagreement": -6.320483553982235, "pick": "Montana St.", "pick_spread": 23.5, "stake_units": 2.160241776991118, "status": "WIN", "actual_result": "BYU 86 - Montana St. 71"}, {"date": "2026-11-12", "team": "George Mason", "opp": "UMKC", "spread": -16.0, "disagreement": 4.810834555668592, "pick": "George Mason", "pick_spread": -16.0, "stake_units": 1.405417277834296, "status": "LOSS", "actual_result": "George Mason 76 - UMKC 68"}, {"date": "2026-11-12", "team": "South Alabama", "opp": "Loyola Marymount", "spread": 0.0, "disagreement": -4.250848325009819, "pick": "Loyola Marymount", "pick_spread": -0.0, "stake_units": 1.12542416250491, "status": "LOSS", "actual_result": "South Alabama 79 - Loyola Marymount 72"}, {"date": "2026-11-12", "team": "Southern Illinois", "opp": "Richmond", "spread": 3.5, "disagreement": -4.046875171974602, "pick": "Richmond", "pick_spread": -3.5, "stake_units": 1.023437585987301, "status": "LOSS", "actual_result": "Southern Illinois 80 - Richmond 70"}, {"date": "2026-11-13", "team": "Florida", "opp": "Merrimack", "spread": -37.5, "disagreement": -10.35668507334797, "pick": "Merrimack", "pick_spread": 37.5, "stake_units": 3.0, "status": "WIN", "actual_result": "Florida 83 - Merrimack 54"}, {"date": "2026-11-13", "team": "Alabama", "opp": "Seton Hall", "spread": -17.5, "disagreement": -6.889204642723703, "pick": "Seton Hall", "pick_spread": 17.5, "stake_units": 2.444602321361852, "status": "WIN", "actual_result": "Alabama 82 - Seton Hall 76"}, {"date": "2026-11-13", "team": "Samford", "opp": "Wright St.", "spread": 1.5, "disagreement": -6.552613628044938, "pick": "Wright St.", "pick_spread": -1.5, "stake_units": 2.276306814022469, "status": "WIN", "actual_result": "Samford 66 - Wright St. 90"}, {"date": "2026-11-13", "team": "Tarleton St.", "opp": "Alcorn St.", "spread": -15.0, "disagreement": 5.489442563280981, "pick": "Tarleton St.", "pick_spread": -15.0, "stake_units": 1.744721281640491, "status": "LOSS", "actual_result": "Tarleton St. 73 - Alcorn St. 69"}, {"date": "2026-11-13", "team": "Charlotte", "opp": "Appalachian St.", "spread": -7.5, "disagreement": 4.957370761821592, "pick": "Charlotte", "pick_spread": -7.5, "stake_units": 1.478685380910796, "status": "LOSS", "actual_result": "Charlotte 60 - Appalachian St. 66"}, {"date": "2026-11-13", "team": "Bucknell", "opp": "Columbia", "spread": 5.0, "disagreement": -4.684841482295452, "pick": "Columbia", "pick_spread": -5.0, "stake_units": 1.342420741147726, "status": "WIN", "actual_result": "Bucknell 59 - Columbia 77"}, {"date": "2026-11-13", "team": "Rutgers", "opp": "Bryant", "spread": -22.5, "disagreement": 4.589266448461753, "pick": "Rutgers", "pick_spread": -22.5, "stake_units": 1.294633224230877, "status": "LOSS", "actual_result": "Rutgers 72 - Bryant 51"}, {"date": "2026-11-14", "team": "St. Bonaventure", "opp": "Lafayette", "spread": -16.5, "disagreement": 7.864853852691159, "pick": "St. Bonaventure", "pick_spread": -16.5, "stake_units": 2.932426926345579, "status": "WIN", "actual_result": "St. Bonaventure 81 - Lafayette 58"}, {"date": "2026-11-14", "team": "Oakland", "opp": "Northern Iowa", "spread": -1.5, "disagreement": -5.748706518455926, "pick": "Northern Iowa", "pick_spread": 1.5, "stake_units": 1.874353259227963, "status": "LOSS", "actual_result": "Oakland 80 - Northern Iowa 76"}, {"date": "2026-11-14", "team": "George Mason", "opp": "Bradley", "spread": -13.0, "disagreement": 5.030801198892952, "pick": "George Mason", "pick_spread": -13.0, "stake_units": 1.515400599446476, "status": "LOSS", "actual_result": "George Mason 61 - Bradley 62"}, {"date": "2026-11-14", "team": "Charleston Southern", "opp": "West Georgia", "spread": -4.5, "disagreement": -4.490436912803192, "pick": "West Georgia", "pick_spread": 4.5, "stake_units": 1.245218456401596, "status": "LOSS", "actual_result": "Charleston Southern 92 - West Georgia 68"}, {"date": "2026-11-14", "team": "Western Carolina", "opp": "Lipscomb", "spread": -3.0, "disagreement": 4.485842412121741, "pick": "Western Carolina", "pick_spread": -3.0, "stake_units": 1.242921206060871, "status": "LOSS", "actual_result": "Western Carolina 68 - Lipscomb 75"}, {"date": "2026-11-14", "team": "South Carolina", "opp": "Gardner Webb", "spread": -27.5, "disagreement": 4.417309639481687, "pick": "South Carolina", "pick_spread": -27.5, "stake_units": 1.208654819740843, "status": "LOSS", "actual_result": "South Carolina 79 - Gardner Webb 62"}, {"date": "2026-11-14", "team": "California", "opp": "Utah Tech", "spread": -16.0, "disagreement": 4.155571796894634, "pick": "California", "pick_spread": -16.0, "stake_units": 1.077785898447317, "status": "LOSS", "actual_result": "California 79 - Utah Tech 73"}, {"date": "2026-11-15", "team": "Oregon", "opp": "Pepperdine", "spread": -13.0, "disagreement": 5.105582923724626, "pick": "Oregon", "pick_spread": -13.0, "stake_units": 1.552791461862313, "status": "PENDING", "actual_result": null}, {"date": "2026-11-15", "team": "Marquette", "opp": "Missouri", "spread": 1.5, "disagreement": 4.864181808150161, "pick": "Marquette", "pick_spread": 1.5, "stake_units": 1.432090904075081, "status": "LOSS", "actual_result": "Marquette 64 - Missouri 69"}, {"date": "2026-11-15", "team": "San Diego St.", "opp": "New Mexico St.", "spread": -13.0, "disagreement": 4.643158717243722, "pick": "San Diego St.", "pick_spread": -13.0, "stake_units": 1.321579358621861, "status": "LOSS", "actual_result": "San Diego St. 73 - New Mexico St. 61"}, {"date": "2026-11-17", "team": "Rutgers", "opp": "Houston", "spread": 18.5, "disagreement": 7.734180509308841, "pick": "Rutgers", "pick_spread": 18.5, "stake_units": 2.86709025465442, "status": "WIN", "actual_result": "Rutgers 73 - Houston 85"}, {"date": "2026-11-17", "team": "Saint Joseph's", "opp": "Wagner", "spread": -16.0, "disagreement": 6.33924704470645, "pick": "Saint Joseph's", "pick_spread": -16.0, "stake_units": 2.169623522353225, "status": "WIN", "actual_result": "Saint Joseph's 84 - Wagner 65"}, {"date": "2026-11-17", "team": "Army", "opp": "Marist", "spread": 0.0, "disagreement": -5.525773737128816, "pick": "Marist", "pick_spread": -0.0, "stake_units": 1.762886868564408, "status": "WIN", "actual_result": "Army 68 - Marist 73"}, {"date": "2026-11-18", "team": "Texas St.", "opp": "Incarnate Word", "spread": -16.5, "disagreement": 7.450343523154913, "pick": "Texas St.", "pick_spread": -16.5, "stake_units": 2.725171761577457, "status": "WIN", "actual_result": "Texas St. 84 - Incarnate Word 51"}, {"date": "2026-11-18", "team": "Winthrop", "opp": "Chattanooga", "spread": 4.0, "disagreement": 5.256934849520579, "pick": "Winthrop", "pick_spread": 4.0, "stake_units": 1.62846742476029, "status": "LOSS", "actual_result": "Winthrop 79 - Chattanooga 90"}, {"date": "2026-11-18", "team": "Florida Atlantic", "opp": "Florida Gulf Coast", "spread": -5.0, "disagreement": 4.193165948057924, "pick": "Florida Atlantic", "pick_spread": -5.0, "stake_units": 1.096582974028962, "status": "WIN", "actual_result": "Florida Atlantic 86 - Florida Gulf Coast 76"}, {"date": "2026-11-18", "team": "San Diego", "opp": "UC Riverside", "spread": -7.0, "disagreement": 4.053170524414682, "pick": "San Diego", "pick_spread": -7.0, "stake_units": 1.026585262207341, "status": "WIN", "actual_result": "San Diego 71 - UC Riverside 62"}, {"date": "2026-11-18", "team": "Radford", "opp": "Furman", "spread": 5.5, "disagreement": -4.012458999185872, "pick": "Furman", "pick_spread": -5.5, "stake_units": 1.006229499592936, "status": "WIN", "actual_result": "Radford 71 - Furman 78"}, {"date": "2026-11-19", "team": "Oregon", "opp": "Oregon St.", "spread": -1.0, "disagreement": 7.151681308626808, "pick": "Oregon", "pick_spread": -1.0, "stake_units": 2.575840654313404, "status": "LOSS", "actual_result": "Oregon 71 - Oregon St. 82"}, {"date": "2026-11-20", "team": "Idaho", "opp": "Cal St. Bakersfield", "spread": -1.0, "disagreement": 4.785936324207453, "pick": "Idaho", "pick_spread": -1.0, "stake_units": 1.392968162103727, "status": "WIN", "actual_result": "Idaho 84 - Cal St. Bakersfield 81"}, {"date": "2026-11-20", "team": "Indiana", "opp": "Kentucky", "spread": -3.0, "disagreement": 4.720847253984111, "pick": "Indiana", "pick_spread": -3.0, "stake_units": 1.360423626992056, "status": "WIN", "actual_result": "Indiana 90 - Kentucky 76"}, {"date": "2026-11-20", "team": "Drexel", "opp": "Saint Joseph's", "spread": 3.5, "disagreement": -4.525352553069904, "pick": "Saint Joseph's", "pick_spread": -3.5, "stake_units": 1.262676276534952, "status": "LOSS", "actual_result": "Drexel 75 - Saint Joseph's 64"}, {"date": "2026-11-21", "team": "Binghamton", "opp": "Army", "spread": 1.0, "disagreement": 5.158162280328872, "pick": "Binghamton", "pick_spread": 1.0, "stake_units": 1.579081140164436, "status": "WIN", "actual_result": "Binghamton 67 - Army 46"}, {"date": "2026-11-21", "team": "Bowling Green", "opp": "Northern Illinois", "spread": -5.0, "disagreement": 4.931842329069921, "pick": "Bowling Green", "pick_spread": -5.0, "stake_units": 1.465921164534961, "status": "LOSS", "actual_result": "Bowling Green 68 - Northern Illinois 86"}, {"date": "2026-11-22", "team": "Richmond", "opp": "Liberty", "spread": 1.5, "disagreement": 6.503082707444699, "pick": "Richmond", "pick_spread": 1.5, "stake_units": 2.25154135372235, "status": "WIN", "actual_result": "Richmond 92 - Liberty 88"}, {"date": "2026-11-22", "team": "Troy", "opp": "Nicholls St.", "spread": -6.0, "disagreement": 6.083709470134767, "pick": "Troy", "pick_spread": -6.0, "stake_units": 2.041854735067384, "status": "LOSS", "actual_result": "Troy 78 - Nicholls St. 77"}, {"date": "2026-11-22", "team": "New Mexico St.", "opp": "Robert Morris", "spread": -1.5, "disagreement": 4.619876543733435, "pick": "New Mexico St.", "pick_spread": -1.5, "stake_units": 1.309938271866717, "status": "LOSS", "actual_result": "New Mexico St. 79 - Robert Morris 84"}, {"date": "2026-11-23", "team": "Appalachian St.", "opp": "St. Bonaventure", "spread": 4.5, "disagreement": -4.543833592401674, "pick": "St. Bonaventure", "pick_spread": -4.5, "stake_units": 1.271916796200837, "status": "WIN", "actual_result": "Appalachian St. 65 - St. Bonaventure 71"}, {"date": "2026-11-23", "team": "Tennessee Martin", "opp": "Temple", "spread": 2.5, "disagreement": -4.205644935916601, "pick": "Temple", "pick_spread": -2.5, "stake_units": 1.102822467958301, "status": "LOSS", "actual_result": "Tennessee Martin 90 - Temple 81"}, {"date": "2026-11-23", "team": "Florida Gulf Coast", "opp": "Charlotte", "spread": 6.5, "disagreement": -4.088832365281197, "pick": "Charlotte", "pick_spread": -6.5, "stake_units": 1.044416182640599, "status": "WIN", "actual_result": "Florida Gulf Coast 58 - Charlotte 71"}, {"date": "2026-11-24", "team": "Marist", "opp": "Bryant", "spread": -1.5, "disagreement": 7.466433322723386, "pick": "Marist", "pick_spread": -1.5, "stake_units": 2.733216661361693, "status": "LOSS", "actual_result": "Marist 58 - Bryant 57"}, {"date": "2026-11-24", "team": "Air Force", "opp": "Army", "spread": -3.5, "disagreement": 7.256979575669211, "pick": "Air Force", "pick_spread": -3.5, "stake_units": 2.628489787834606, "status": "WIN", "actual_result": "Air Force 88 - Army 79"}, {"date": "2026-11-24", "team": "Wyoming", "opp": "Kent St.", "spread": -8.0, "disagreement": 5.883401553389806, "pick": "Wyoming", "pick_spread": -8.0, "stake_units": 1.941700776694903, "status": "LOSS", "actual_result": "Wyoming 75 - Kent St. 78"}, {"date": "2026-11-24", "team": "Bowling Green", "opp": "Gardner Webb", "spread": -11.5, "disagreement": 5.876954085807103, "pick": "Bowling Green", "pick_spread": -11.5, "stake_units": 1.938477042903552, "status": "WIN", "actual_result": "Bowling Green 91 - Gardner Webb 65"}, {"date": "2026-11-24", "team": "Grand Canyon", "opp": "Saint Louis", "spread": -2.0, "disagreement": 4.786295530995467, "pick": "Grand Canyon", "pick_spread": -2.0, "stake_units": 1.393147765497734, "status": "WIN", "actual_result": "Grand Canyon 91 - Saint Louis 88"}, {"date": "2026-11-24", "team": "Lindenwood", "opp": "New Haven", "spread": -1.5, "disagreement": 4.332027133692792, "pick": "Lindenwood", "pick_spread": -1.5, "stake_units": 1.166013566846396, "status": "LOSS", "actual_result": "Lindenwood 60 - New Haven 63"}, {"date": "2026-11-24", "team": "Penn", "opp": "Drexel", "spread": -6.0, "disagreement": 4.173243915009612, "pick": "Penn", "pick_spread": -6.0, "stake_units": 1.086621957504806, "status": "WIN", "actual_result": "Penn 89 - Drexel 74"}, {"date": "2026-11-25", "team": "Texas St.", "opp": "Alcorn St.", "spread": -25.5, "disagreement": 7.806714807117785, "pick": "Texas St.", "pick_spread": -25.5, "stake_units": 2.903357403558893, "status": "WIN", "actual_result": "Texas St. 97 - Alcorn St. 70"}, {"date": "2026-11-25", "team": "Columbia", "opp": "Saint Peter's", "spread": -13.5, "disagreement": 5.86051218881612, "pick": "Columbia", "pick_spread": -13.5, "stake_units": 1.93025609440806, "status": "WIN", "actual_result": "Columbia 65 - Saint Peter's 44"}, {"date": "2026-11-25", "team": "Penn St.", "opp": "Memphis", "spread": 4.0, "disagreement": 5.534258530233876, "pick": "Penn St.", "pick_spread": 4.0, "stake_units": 1.767129265116938, "status": "LOSS", "actual_result": "Penn St. 70 - Memphis 83"}, {"date": "2026-11-25", "team": "N.C. State", "opp": "Norfolk St.", "spread": -27.5, "disagreement": 5.180180893016448, "pick": "N.C. State", "pick_spread": -27.5, "stake_units": 1.590090446508224, "status": "WIN", "actual_result": "N.C. State 80 - Norfolk St. 49"}, {"date": "2026-11-25", "team": "South Dakota", "opp": "Arkansas Pine Bluff", "spread": -22.0, "disagreement": -5.117353192158824, "pick": "Arkansas Pine Bluff", "pick_spread": 22.0, "stake_units": 1.558676596079412, "status": "LOSS", "actual_result": "South Dakota 86 - Arkansas Pine Bluff 50"}, {"date": "2026-11-25", "team": "Arizona", "opp": "Mississippi", "spread": -5.5, "disagreement": -4.577539044079828, "pick": "Mississippi", "pick_spread": 5.5, "stake_units": 1.288769522039914, "status": "LOSS", "actual_result": "Arizona 84 - Mississippi 73"}, {"date": "2026-11-25", "team": "Wright St.", "opp": "Yale", "spread": -6.0, "disagreement": 4.448171021368987, "pick": "Wright St.", "pick_spread": -6.0, "stake_units": 1.224085510684493, "status": "LOSS", "actual_result": "Wright St. 70 - Yale 72"}, {"date": "2026-11-26", "team": "UTSA", "opp": "Army", "spread": -11.5, "disagreement": 6.493203353244052, "pick": "UTSA", "pick_spread": -11.5, "stake_units": 2.246601676622026, "status": "LOSS", "actual_result": "UTSA 61 - Army 79"}, {"date": "2026-11-26", "team": "Pacific", "opp": "Nebraska Omaha", "spread": -8.5, "disagreement": 5.064659612857248, "pick": "Pacific", "pick_spread": -8.5, "stake_units": 1.532329806428624, "status": "WIN", "actual_result": "Pacific 71 - Nebraska Omaha 62"}, {"date": "2026-11-27", "team": "Maine", "opp": "Le Moyne", "spread": 1.5, "disagreement": 4.951652625202563, "pick": "Maine", "pick_spread": 1.5, "stake_units": 1.475826312601281, "status": "WIN", "actual_result": "Maine 90 - Le Moyne 86"}, {"date": "2026-11-27", "team": "East Tennessee St.", "opp": "Charleston Southern", "spread": -9.5, "disagreement": 4.530313575976679, "pick": "East Tennessee St.", "pick_spread": -9.5, "stake_units": 1.26515678798834, "status": "LOSS", "actual_result": "East Tennessee St. 67 - Charleston Southern 76"}, {"date": "2026-11-27", "team": "La Salle", "opp": "Bucknell", "spread": -9.5, "disagreement": 4.466423485748971, "pick": "La Salle", "pick_spread": -9.5, "stake_units": 1.233211742874485, "status": "LOSS", "actual_result": "La Salle 89 - Bucknell 86"}, {"date": "2026-11-28", "team": "Towson", "opp": "Buffalo", "spread": -3.5, "disagreement": 6.3076265467746, "pick": "Towson", "pick_spread": -3.5, "stake_units": 2.1538132733873, "status": "WIN", "actual_result": "Towson 73 - Buffalo 69"}, {"date": "2026-11-28", "team": "Louisiana", "opp": "McNeese St.", "spread": 7.0, "disagreement": -5.535813521235875, "pick": "McNeese St.", "pick_spread": -7.0, "stake_units": 1.767906760617938, "status": "LOSS", "actual_result": "Louisiana 49 - McNeese St. 54"}, {"date": "2026-11-28", "team": "San Diego", "opp": "Northern Colorado", "spread": -13.5, "disagreement": 5.519686795656931, "pick": "San Diego", "pick_spread": -13.5, "stake_units": 1.759843397828465, "status": "LOSS", "actual_result": "San Diego 78 - Northern Colorado 66"}, {"date": "2026-11-28", "team": "Princeton", "opp": "St. Thomas", "spread": 2.5, "disagreement": 4.969268820563984, "pick": "Princeton", "pick_spread": 2.5, "stake_units": 1.484634410281992, "status": "WIN", "actual_result": "Princeton 77 - St. Thomas 76"}, {"date": "2026-11-28", "team": "Boise St.", "opp": "North Texas", "spread": -4.5, "disagreement": 4.242268070923609, "pick": "Boise St.", "pick_spread": -4.5, "stake_units": 1.121134035461805, "status": "WIN", "actual_result": "Boise St. 84 - North Texas 71"}, {"date": "2026-11-28", "team": "Presbyterian", "opp": "Sacramento St.", "spread": -2.5, "disagreement": -4.009362384641904, "pick": "Sacramento St.", "pick_spread": 2.5, "stake_units": 1.004681192320952, "status": "WIN", "actual_result": "Presbyterian 74 - Sacramento St. 72"}, {"date": "2026-11-29", "team": "Fresno St.", "opp": "South Dakota St.", "spread": -2.0, "disagreement": 6.326763036811521, "pick": "Fresno St.", "pick_spread": -2.0, "stake_units": 2.16338151840576, "status": "PUSH", "actual_result": "Fresno St. 81 - South Dakota St. 79"}, {"date": "2026-11-29", "team": "Boise St.", "opp": "North Dakota St.", "spread": -11.5, "disagreement": 4.998392634724858, "pick": "Boise St.", "pick_spread": -11.5, "stake_units": 1.499196317362429, "status": "WIN", "actual_result": "Boise St. 97 - North Dakota St. 73"}, {"date": "2026-11-29", "team": "Appalachian St.", "opp": "Dartmouth", "spread": -9.0, "disagreement": 4.553305754467345, "pick": "Appalachian St.", "pick_spread": -9.0, "stake_units": 1.276652877233673, "status": "LOSS", "actual_result": "Appalachian St. 85 - Dartmouth 84"}, {"date": "2026-11-30", "team": "South Dakota", "opp": "Montana St.", "spread": 5.0, "disagreement": -4.035812356092212, "pick": "Montana St.", "pick_spread": -5.0, "stake_units": 1.017906178046106, "status": "PENDING", "actual_result": null}];
-  // Every game scored today (todays_predictions_full.csv) -- display only,
-  // never feeds the record, profit curve or grading above.
-  const EMBEDDED_LEANS = [{"team": "South Dakota", "opp": "Montana St.", "spread": 5.0, "predicted_margin": -9.035812356092212, "disagreement": -4.035812356092212, "lean": "Montana St.", "lean_spread": -5.0, "meets_locked_rule": true, "official_pick": true}, {"team": "Kennesaw St.", "opp": "Florida A&M", "spread": -25.5, "predicted_margin": 21.741705672719785, "disagreement": -3.758294327280215, "lean": "Florida A&M", "lean_spread": 25.5, "meets_locked_rule": false, "official_pick": false}, {"team": "Connecticut", "opp": "Rider", "spread": -44.0, "predicted_margin": 40.764853609881605, "disagreement": -3.2351463901183948, "lean": "Rider", "lean_spread": 44.0, "meets_locked_rule": false, "official_pick": false}, {"team": "Wichita St.", "opp": "Southeast Missouri St.", "spread": -20.5, "predicted_margin": 22.711206138751702, "disagreement": 2.211206138751706, "lean": "Wichita St.", "lean_spread": -20.5, "meets_locked_rule": false, "official_pick": false}, {"team": "Fairleigh Dickinson", "opp": "Binghamton", "spread": -3.0, "predicted_margin": 0.7961229892266435, "disagreement": -2.2038770107733567, "lean": "Binghamton", "lean_spread": 3.0, "meets_locked_rule": false, "official_pick": false}, {"team": "Arizona St.", "opp": "Montana", "spread": -22.5, "predicted_margin": 20.393620924066777, "disagreement": -2.106379075933223, "lean": "Montana", "lean_spread": 22.5, "meets_locked_rule": false, "official_pick": false}, {"team": "Murray St.", "opp": "Washington St.", "spread": -10.0, "predicted_margin": 11.375673193659962, "disagreement": 1.3756731936599618, "lean": "Murray St.", "lean_spread": -10.0, "meets_locked_rule": false, "official_pick": false}, {"team": "Missouri St.", "opp": "Lindenwood", "spread": -7.5, "predicted_margin": 8.488829493331494, "disagreement": 0.9888294933314938, "lean": "Missouri St.", "lean_spread": -7.5, "meets_locked_rule": false, "official_pick": false}, {"team": "Evansville", "opp": "Chicago St.", "spread": -8.5, "predicted_margin": 9.28796003720449, "disagreement": 0.7879600372044901, "lean": "Evansville", "lean_spread": -8.5, "meets_locked_rule": false, "official_pick": false}, {"team": "Houston Christian", "opp": "Western Illinois", "spread": -13.5, "predicted_margin": 12.776862124467794, "disagreement": -0.7231378755322062, "lean": "Western Illinois", "lean_spread": 13.5, "meets_locked_rule": false, "official_pick": false}];
+  // Every game projected today. Display only: never feeds the record, chart or breakdowns.
+  const EMBEDDED_LEANS = [{"team": "Kennesaw St.", "opp": "Florida A&M", "spread": -25.0, "predicted_margin": 20.97585022159638, "disagreement": -4.024149778403618, "lean": "Florida A&M", "lean_spread": 25.0, "strong_lean": true, "official_pick": false}, {"team": "South Dakota", "opp": "Montana St.", "spread": 4.5, "predicted_margin": -8.452355298296633, "disagreement": -3.952355298296633, "lean": "Montana St.", "lean_spread": -4.5, "strong_lean": false, "official_pick": false}, {"team": "Connecticut", "opp": "Rider", "spread": -44.0, "predicted_margin": 40.34862327767881, "disagreement": -3.6513767223211886, "lean": "Rider", "lean_spread": 44.0, "strong_lean": false, "official_pick": false}, {"team": "Wichita St.", "opp": "Southeast Missouri St.", "spread": -20.5, "predicted_margin": 22.599120687494885, "disagreement": 2.099120687494885, "lean": "Wichita St.", "lean_spread": -20.5, "strong_lean": false, "official_pick": false}, {"team": "Fairleigh Dickinson", "opp": "Binghamton", "spread": -3.0, "predicted_margin": 1.1666987159190023, "disagreement": -1.8333012840809977, "lean": "Binghamton", "lean_spread": 3.0, "strong_lean": false, "official_pick": false}, {"team": "Arizona St.", "opp": "Montana", "spread": -22.0, "predicted_margin": 20.33259330353135, "disagreement": -1.6674066964686496, "lean": "Montana", "lean_spread": 22.0, "strong_lean": false, "official_pick": false}, {"team": "Houston Christian", "opp": "Western Illinois", "spread": -13.5, "predicted_margin": 12.508353372412484, "disagreement": -0.9916466275875172, "lean": "Western Illinois", "lean_spread": 13.5, "strong_lean": false, "official_pick": false}, {"team": "Evansville", "opp": "Chicago St.", "spread": -8.0, "predicted_margin": 8.553707472645456, "disagreement": 0.5537074726454563, "lean": "Evansville", "lean_spread": -8.0, "strong_lean": false, "official_pick": false}, {"team": "Murray St.", "opp": "Washington St.", "spread": -10.5, "predicted_margin": 10.916480829479442, "disagreement": 0.4164808294794415, "lean": "Murray St.", "lean_spread": -10.5, "strong_lean": false, "official_pick": false}, {"team": "Missouri St.", "opp": "Lindenwood", "spread": -7.5, "predicted_margin": 7.729552731821352, "disagreement": 0.2295527318213519, "lean": "Missouri St.", "lean_spread": -7.5, "strong_lean": false, "official_pick": false}];
+  const TWITTER_HANDLE = '';
 
   const EXAMPLE_PICKS = [
-    { date: '2026-11-08', team: 'Colorado St.', opp: 'Arizona', spread: 6.5, disagreement: 5.1, pick: 'Colorado St.', pick_spread: 6.5, stake_units: 1.55, status: 'LOSS', actual_result: 'Colorado St. 68 - Arizona 74' },
+    { date: '2026-10-28', team: 'Colorado St.', opp: 'Arizona', spread: 6.5, disagreement: 5.1, pick: 'Colorado St.', pick_spread: 6.5, stake_units: 1.55, status: 'LOSS', actual_result: 'Colorado St. 68 - Arizona 74' },
     { date: '2026-11-10', team: 'Dayton', opp: 'Northwestern', spread: -2.5, disagreement: 4.3, pick: 'Dayton', pick_spread: -2.5, stake_units: 1.15, status: 'WIN', actual_result: 'Dayton 79 - Northwestern 70' },
-    { date: '2026-11-12', team: 'Murray St.', opp: 'Wisconsin', spread: 9.5, disagreement: 5.6, pick: 'Murray St.', pick_spread: 9.5, stake_units: 1.6, status: 'PUSH', actual_result: 'Murray St. 71 - Wisconsin 80' },
+    { date: '2026-11-12', team: 'Murray St.', opp: 'Wisconsin', spread: 9.5, disagreement: 5.6, pick: 'Murray St.', pick_spread: 9.5, stake_units: 1.8, status: 'PUSH', actual_result: 'Murray St. 71 - Wisconsin 80' },
     { date: '2026-11-15', team: 'Kansas', opp: 'Baylor', spread: -4.0, disagreement: 4.5, pick: 'Kansas', pick_spread: -4.0, stake_units: 1.25, status: 'WIN', actual_result: 'Kansas 78 - Baylor 70' },
     { date: '2026-11-15', team: 'Providence', opp: 'VCU', spread: -3.0, disagreement: -4.8, pick: 'VCU', pick_spread: 3.0, stake_units: 1.4, status: 'LOSS', actual_result: 'Providence 68 - VCU 60' },
-    { date: '2026-11-18', team: 'Xavier', opp: 'Marquette', spread: 5.5, disagreement: 6.2, pick: 'Xavier', pick_spread: 5.5, stake_units: 1.85, status: 'WIN', actual_result: 'Xavier 81 - Marquette 78' },
-    { date: '2026-11-20', team: 'Duke', opp: 'UNC', spread: -3.5, disagreement: 7.1, pick: 'Duke', pick_spread: -3.5, stake_units: 2.6, status: 'WIN', actual_result: 'Duke 85 - UNC 71' },
+    { date: '2026-11-18', team: 'Xavier', opp: 'Marquette', spread: 5.5, disagreement: 6.2, pick: 'Xavier', pick_spread: 5.5, stake_units: 2.1, status: 'WIN', actual_result: 'Xavier 81 - Marquette 78' },
+    { date: '2026-11-20', team: 'Duke', opp: 'UNC', spread: -3.5, disagreement: 7.1, pick: 'Duke', pick_spread: -3.5, stake_units: 2.55, status: 'WIN', actual_result: 'Duke 85 - UNC 71' },
   ];
 
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dayOf = (d) => String(d).slice(0, 10);
   const fmtDate = (iso) => {
-    const d = new Date(iso + 'T00:00:00');
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const d = new Date(dayOf(iso) + 'T00:00:00');
+    return isNaN(d) ? esc(iso) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
-  const fmtSpread = (n) => (n > 0 ? '+' : '') + n.toFixed(1);
+  const fmtMonth = (ym) => {
+    const [y, m] = ym.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  };
+  const fmtSpread = (n) => (n > 0 ? '+' : '') + Number(n).toFixed(1);
+  const fmtUnits = (u) => (u > 0 ? '+' : u < 0 ? '−' : '') + Math.abs(u).toFixed(2) + 'u';
+  const fmtPct = (r) => r === null ? '—' : (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1) + '%';
+  const signCls = (v) => v === null || v === 0 ? '' : v > 0 ? 'pos' : 'neg';
+  const stakeOf = (p) => Number(p.stake_units) || 1;
+  const edgeOf = (p) => Math.abs(Number(p.disagreement) || 0);
+  const isGraded = (p) => p.status === 'WIN' || p.status === 'LOSS' || p.status === 'PUSH';
   const profitOf = (p) => {
-    if (p.status === 'WIN') return (p.stake_units || 1) * (100 / 110);
-    if (p.status === 'LOSS') return -(p.stake_units || 1);
+    if (p.status === 'WIN') return stakeOf(p) * (100 / 110);
+    if (p.status === 'LOSS') return -stakeOf(p);
     return 0;
   };
   const statusChip = (s) => {
@@ -352,39 +467,88 @@
     const [cls, label] = map[s] || map.PENDING;
     return `<span class="status-chip ${cls}">${label}</span>`;
   };
+  // Record, units and ROI for any list of picks (graded ones only).
+  const summarize = (list) => {
+    const g = list.filter(isGraded);
+    const w = g.filter(p => p.status === 'WIN').length;
+    const l = g.filter(p => p.status === 'LOSS').length;
+    const ps = g.filter(p => p.status === 'PUSH').length;
+    const staked = g.reduce((s, p) => s + stakeOf(p), 0);
+    const profit = g.reduce((s, p) => s + profitOf(p), 0);
+    return { n: g.length, w, l, ps, staked, profit,
+             roi: staked ? (profit / staked) * 100 : null,
+             winPct: (w + l) ? (w / (w + l)) * 100 : null,
+             record: `${w}-${l}${ps ? `-${ps}` : ''}` };
+  };
+
+  function breakdownRows(groups, withWinPct) {
+    return groups.map(({ label, s }) => {
+      if (!s.n) {
+        return `<tr><td>${label}</td><td class="num-cell">—</td>${withWinPct ? '<td class="num-cell r">—</td>' : ''}<td class="num-cell r">—</td><td class="num-cell r">—</td></tr>`;
+      }
+      return `<tr>
+        <td>${label}</td>
+        <td class="num-cell">${s.record}</td>
+        ${withWinPct ? `<td class="num-cell r">${s.winPct === null ? '—' : s.winPct.toFixed(1) + '%'}</td>` : ''}
+        <td class="num-cell r ${signCls(s.profit)}">${fmtUnits(s.profit)}</td>
+        <td class="num-cell r ${signCls(s.roi)}">${fmtPct(s.roi)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderBreakdowns(picks) {
+    const cols = (n) => `<tr><td colspan="${n}" class="chart-empty">No graded picks yet.</td></tr>`;
+    const graded = picks.filter(isGraded);
+
+    // By month, newest first, plus a season total.
+    const months = {};
+    for (const p of graded) (months[dayOf(p.date).slice(0, 7)] ||= []).push(p);
+    const monthKeys = Object.keys(months).sort((a, b) => b.localeCompare(a));
+    const total = summarize(graded);
+    document.getElementById('monthBody').innerHTML = monthKeys.length
+      ? breakdownRows(monthKeys.map(k => ({ label: fmtMonth(k), s: summarize(months[k]) })), false) +
+        (monthKeys.length > 1 ? `<tr class="total-row"><td>Total</td><td class="num-cell">${total.record}</td><td class="num-cell r ${signCls(total.profit)}">${fmtUnits(total.profit)}</td><td class="num-cell r ${signCls(total.roi)}">${fmtPct(total.roi)}</td></tr>` : '')
+      : cols(4);
+
+    // By edge size (|model margin - line|).
+    const buckets = [
+      { label: '4&ndash;5 pts', test: e => e < 5 },
+      { label: '5&ndash;6 pts', test: e => e >= 5 && e < 6 },
+      { label: '6+ pts', test: e => e >= 6 },
+    ];
+    document.getElementById('edgeBody').innerHTML = graded.length
+      ? breakdownRows(buckets.map(b => ({ label: b.label, s: summarize(graded.filter(p => b.test(edgeOf(p)))) })), true)
+      : cols(5);
+  }
 
   function render(picks, isExample) {
     document.getElementById('exampleBanner').hidden = !isExample;
 
-    const graded = picks.filter(p => p.status === 'WIN' || p.status === 'LOSS' || p.status === 'PUSH');
-    const wins = graded.filter(p => p.status === 'WIN').length;
-    const losses = graded.filter(p => p.status === 'LOSS').length;
-    const pushes = graded.filter(p => p.status === 'PUSH').length;
-    const staked = graded.reduce((s, p) => s + (p.stake_units || 1), 0);
-    const profit = graded.reduce((s, p) => s + profitOf(p), 0);
-    const roi = staked ? (profit / staked) * 100 : null;
-    const bankrollMult = 1 + (profit * 0.01);
+    const graded = picks.filter(isGraded);
+    const s = summarize(picks);
 
-    document.getElementById('statRecord').textContent = graded.length ? `${wins}-${losses}-${pushes}` : '—';
-    document.getElementById('statRoi').textContent = roi === null ? '—' : `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
-    document.getElementById('statRoi').className = 'num mono' + (roi === null ? '' : roi >= 0 ? ' good' : ' critical');
-    document.getElementById('statBankroll').textContent = graded.length ? `${bankrollMult.toFixed(2)}x` : '—';
-    document.getElementById('statBankroll').className = 'num mono' + (graded.length ? (bankrollMult >= 1 ? ' good' : ' critical') : '');
-    const sorted = [...picks].sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById('statRecord').textContent = s.n ? `${s.w}-${s.l}-${s.ps}` : '—';
+    const unitsEl = document.getElementById('statUnits');
+    unitsEl.textContent = s.n ? fmtUnits(s.profit) : '—';
+    unitsEl.className = 'num mono' + (s.n ? (s.profit >= 0 ? ' good' : ' critical') : '');
+    document.getElementById('statRoiSub').textContent = s.n ? `on ${s.staked.toFixed(1)}u risked at −110` : 'profit at −110';
+    const roiEl = document.getElementById('statRoi');
+    roiEl.textContent = fmtPct(s.roi);
+    roiEl.className = 'num mono' + (s.roi === null ? '' : s.roi >= 0 ? ' good' : ' critical');
+
+    const sorted = [...picks].sort((a, b) => dayOf(a.date).localeCompare(dayOf(b.date)));
     document.getElementById('statSince').textContent = sorted.length ? fmtDate(sorted[0].date) : '—';
+    document.getElementById('statSinceSub').textContent = sorted.length
+      ? `${picks.length} pick${picks.length === 1 ? '' : 's'} logged` : 'first pick';
 
-    // Current streak -- computed per DAY, not per pick: multiple games
-    // land on the same date regularly, and there's no reliable way to
-    // order same-day picks chronologically (no kickoff time tracked), so
-    // a per-pick streak would depend on arbitrary tie-breaking. A day
-    // counts as a WIN day only if every non-push pick that day won, a
-    // LOSS day only if every one lost; a day with both breaks the streak
-    // (neither a clean win nor a clean loss) rather than picking a side.
+    // Streak is counted per DAY: same-day games have no reliable order (no
+    // tip times tracked). A day is a W only if every non-push pick won, an L
+    // only if every one lost; a mixed day ends the streak.
     const byDay = {};
-    for (const p of graded) (byDay[p.date] ||= []).push(p);
+    for (const p of graded) (byDay[dayOf(p.date)] ||= []).push(p);
     const dayResults = Object.keys(byDay).sort((a, b) => b.localeCompare(a)).map(date => {
       const nonPush = byDay[date].filter(p => p.status !== 'PUSH');
-      if (!nonPush.length) return null;  // whole day was pushes -- skip, doesn't break the streak
+      if (!nonPush.length) return null;
       if (nonPush.every(p => p.status === 'WIN')) return 'WIN';
       if (nonPush.every(p => p.status === 'LOSS')) return 'LOSS';
       return 'MIXED';
@@ -405,78 +569,70 @@
       streakEl.textContent = '—';
       streakEl.className = 'num mono';
     }
-
-    // Longest WINNING streak of the season (day-based, same rule as the
-    // current streak above) -- survives a rough patch, still worth
-    // bragging about even mid-slump.
     let longestWin = 0, run = 0;
-    for (const r of [...dayResults].reverse()) {  // chronological order for a true running max
+    for (const r of [...dayResults].reverse()) {
       if (r === 'WIN') { run++; longestWin = Math.max(longestWin, run); }
       else run = 0;
     }
     document.getElementById('statStreakSub').textContent =
-      longestWin > 1 ? `current run · best: W${longestWin}` : 'current run';
+      longestWin > 1 ? `days in a row · best W${longestWin}` : 'days in a row';
 
-    // Best single pick -- highest-profit graded WIN, for the highlight banner.
-    const wins_list = graded.filter(p => p.status === 'WIN');
+    // Best single pick: highest-profit graded win.
+    const winsList = graded.filter(p => p.status === 'WIN');
     const banner = document.getElementById('highlightBanner');
-    if (wins_list.length) {
-      const best = wins_list.reduce((a, b) => profitOf(b) > profitOf(a) ? b : a);
-      const sign = best.pick_spread > 0 ? '+' : '';
+    if (winsList.length) {
+      const best = winsList.reduce((a, b) => profitOf(b) > profitOf(a) ? b : a);
       document.getElementById('highlightText').textContent =
-        `${best.pick} ${sign}${best.pick_spread.toFixed(1)} (+${profitOf(best).toFixed(2)}u)`;
+        `${best.pick} ${fmtSpread(best.pick_spread)} (+${profitOf(best).toFixed(2)}u, ${fmtDate(best.date)})`;
       banner.hidden = false;
     } else {
       banner.hidden = true;
     }
 
-    // Recent form -- last 10 GRADED picks by date (not last 10 rows in
-    // insertion order), distinct from the season-long record so a slow
-    // patch late in a long season doesn't hide behind an otherwise-good
-    // overall number, and a hot patch is visible even during an overall
-    // rough season.
+    // Recent form: last 10 graded picks by date.
     const formBanner = document.getElementById('formBanner');
-    const gradedSorted = [...graded].sort((a, b) => b.date.localeCompare(a.date));
-    const last10 = gradedSorted.slice(0, 10);
+    const last10 = [...graded].sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date))).slice(0, 10);
     if (last10.length >= 5) {
-      const w = last10.filter(p => p.status === 'WIN').length;
-      const l = last10.filter(p => p.status === 'LOSS').length;
-      const psh = last10.filter(p => p.status === 'PUSH').length;
-      document.getElementById('formLabel').firstChild.textContent = `Last ${last10.length} pick${last10.length === 1 ? '' : 's'}: `;
-      document.getElementById('formText').textContent = `${w}-${l}${psh ? `-${psh}` : ''}`;
+      const f = summarize(last10);
+      document.getElementById('formLabel').firstChild.textContent = `Last ${last10.length} picks: `;
+      document.getElementById('formText').textContent = `${f.record} (${fmtUnits(f.profit)})`;
       formBanner.hidden = false;
     } else {
       formBanner.hidden = true;
     }
 
-    // "Today" = the date this file was generated (the run date), NOT the newest
-    // date in the data -- otherwise on a zero-pick day yesterday's picks would
-    // keep showing here. Example/demo mode (no real picks) still uses the latest date.
-    const runDate = '2026-11-30T08:22:59.181920'.slice(0, 10);
-    const latestDate = sorted.length ? sorted[sorted.length - 1].date : null;
-    const todayDate = EMBEDDED_PICKS.length ? runDate : latestDate;
-    const today = picks.filter(p => String(p.date).slice(0, 10) === todayDate);
+    // "Today" = the date this page was generated, not the newest date in the
+    // data, so yesterday's picks never show as today's. Example mode uses the
+    // latest sample date.
+    const runDate = '2026-11-30T09:00:24.742200'.slice(0, 10);
+    const latestDate = sorted.length ? dayOf(sorted[sorted.length - 1].date) : null;
+    const todayDate = isExample ? latestDate : runDate;
+    const today = picks.filter(p => dayOf(p.date) === todayDate);
     document.getElementById('todayCount').textContent = `${today.length} game${today.length === 1 ? '' : 's'}`;
     document.getElementById('pickList').innerHTML = today.length ? today.map(p => `
       <div class="pick-card">
-        <div class="matchup">${p.pick} <span class="spread mono">${fmtSpread(p.pick_spread)}</span></div>
-        <div class="line"><span>${p.team} vs ${p.opp}</span><span class="mono">${p.disagreement > 0 ? '+' : ''}${p.disagreement.toFixed(1)}pt &middot; ${p.stake_units.toFixed(2)}u</span></div>
-      </div>`).join('') : '<div class="chart-empty">No qualifying games right now.</div>';
+        <div class="matchup">${esc(p.pick)} <span class="spread mono">${fmtSpread(p.pick_spread)}</span></div>
+        <div class="line"><span>${esc(p.team)} vs ${esc(p.opp)}</span><span class="mono">Edge ${edgeOf(p).toFixed(1)} pts &middot; ${stakeOf(p).toFixed(2)}u</span></div>
+      </div>`).join('') : '<div class="chart-empty">No official picks today. The model only bets when its edge clears 4 points, and today nothing did.</div>';
 
     document.getElementById('chartCount').textContent = `${graded.length} graded pick${graded.length === 1 ? '' : 's'}`;
-    document.getElementById('chartWrap').innerHTML = graded.length ? buildChart(sorted.filter(p => graded.includes(p))) : '<div class="chart-empty">No graded picks yet — the profit curve will appear here once games are final.</div>';
+    document.getElementById('chartWrap').innerHTML = graded.length
+      ? buildChart(sorted.filter(isGraded))
+      : '<div class="chart-empty">No graded picks yet. The profit curve appears here once games are final.</div>';
 
-    document.getElementById('historyCount').textContent = `${picks.length} row${picks.length === 1 ? '' : 's'}`;
-    document.getElementById('historyBody').innerHTML = [...picks].sort((a, b) => b.date.localeCompare(a.date)).map(p => `
+    renderBreakdowns(picks);
+
+    document.getElementById('historyCount').textContent = `${picks.length} pick${picks.length === 1 ? '' : 's'}`;
+    document.getElementById('historyBody').innerHTML = picks.length ? [...picks].sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date))).map(p => `
       <tr>
-        <td class="mono">${fmtDate(p.date)}</td>
-        <td>${p.team} vs ${p.opp}</td>
-        <td>${p.pick} <span class="mono">${fmtSpread(p.pick_spread)}</span></td>
-        <td class="num-cell">${p.disagreement > 0 ? '+' : ''}${p.disagreement.toFixed(1)}</td>
-        <td class="num-cell">${(p.stake_units || 1).toFixed(2)}u</td>
-        <td>${p.actual_result || '&mdash;'}</td>
+        <td class="mono date-cell">${fmtDate(p.date)}</td>
+        <td>${esc(p.team)} vs ${esc(p.opp)}</td>
+        <td><strong>${esc(p.pick)}</strong> <span class="mono">${fmtSpread(p.pick_spread)}</span></td>
+        <td class="num-cell">${edgeOf(p).toFixed(1)}</td>
+        <td class="num-cell">${stakeOf(p).toFixed(2)}u</td>
+        <td>${p.actual_result ? esc(p.actual_result) : '&mdash;'}</td>
         <td>${statusChip(p.status || 'PENDING')}</td>
-      </tr>`).join('');
+      </tr>`).join('') : '<tr><td colspan="7" class="chart-empty">No picks yet.</td></tr>';
   }
 
   function buildChart(points) {
@@ -497,24 +653,22 @@
     const lastColor = last.y >= 0 ? 'var(--good)' : 'var(--critical)';
 
     return `
-      <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cumulative profit in units over time">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cumulative profit in units over time, currently ${fmtUnits(last.y)}">
         <line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
         <path d="${areaPath}" fill="var(--accent)" opacity="0.12"/>
         <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
         <circle cx="${xAt(series.length - 1).toFixed(1)}" cy="${yAt(last.y).toFixed(1)}" r="4" fill="${lastColor}"/>
-        <text x="${xAt(series.length - 1).toFixed(1)}" y="${(yAt(last.y) - 10).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="${lastColor}">${last.y >= 0 ? '+' : ''}${last.y.toFixed(1)}u</text>
+        <text x="${xAt(series.length - 1).toFixed(1)}" y="${(yAt(last.y) - 10).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="${lastColor}">${fmtUnits(last.y)}</text>
         <text x="${padL}" y="${H - 4}" font-family="Barlow, sans-serif" font-size="10.5" fill="var(--text-muted)">${fmtDate(points[0].date)}</text>
         <text x="${W - padR}" y="${H - 4}" text-anchor="end" font-family="Barlow, sans-serif" font-size="10.5" fill="var(--text-muted)">${fmtDate(points[points.length - 1].date)}</text>
       </svg>`;
   }
 
   function renderLeans(leans) {
-    const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const strength = (g) => {
       const a = Math.abs(g.disagreement);
       if (g.official_pick) return ['pick', 'Official pick'];
-      if (g.meets_locked_rule) return ['strong', 'Strong (no XGB agreement)'];
-      if (a > 4) return ['strong', 'Strong'];
+      if (g.strong_lean || a > 4) return ['strong', 'Strong lean, not an official pick'];
       if (a >= 2) return ['moderate', 'Moderate'];
       return ['slight', 'Slight'];
     };
@@ -526,18 +680,19 @@
     document.getElementById('leansTabCount').textContent = leans.length ? leans.length : '';
     const body = document.getElementById('leansBody');
     const countEl = document.getElementById('leansCount');
+    const emptyEl = document.getElementById('leansEmpty');
+    const tableWrap = document.getElementById('leansTableWrap');
     const draw = (q) => {
       const needle = q.trim().toLowerCase();
       const rows = needle ? leans.filter(g => (g.team + ' ' + g.opp).toLowerCase().includes(needle)) : leans;
       countEl.textContent = `${rows.length} game${rows.length === 1 ? '' : 's'}`;
-      if (!leans.length) {
-        body.innerHTML = '<tr><td colspan="6" class="chart-empty">No games scored today yet &mdash; this fills in after the morning run.</td></tr>';
-        return;
-      }
-      if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="6" class="chart-empty">No team matches that search.</td></tr>';
-        return;
-      }
+      const emptyMsg = !leans.length
+        ? 'Today&rsquo;s games haven&rsquo;t been projected yet. Check back after the morning update.'
+        : !rows.length ? 'No team matches that search.' : '';
+      emptyEl.innerHTML = emptyMsg;
+      emptyEl.hidden = !emptyMsg;
+      tableWrap.hidden = !!emptyMsg;
+      if (emptyMsg) { body.innerHTML = ''; return; }
       body.innerHTML = rows.map(g => {
         const [cls, label] = strength(g);
         return `<tr class="${cls === 'slight' ? 'lean-slight' : ''}">
@@ -554,7 +709,12 @@
     document.getElementById('leansSearch').addEventListener('input', (e) => draw(e.target.value));
   }
 
-  // Tabs -- remembered per viewer; storage can be unavailable, so it's optional.
+  // Follow link: shown only when a handle has been configured.
+  if (TWITTER_HANDLE && TWITTER_HANDLE.indexOf('__') !== 0) {
+    document.getElementById('followLink').hidden = false;
+  }
+
+  // Tabs, remembered per viewer when storage is available.
   const tabs = { tracker: ['tabTracker', 'viewTracker'], leans: ['tabLeans', 'viewLeans'] };
   const showTab = (name) => {
     for (const [key, [tabId, viewId]] of Object.entries(tabs)) {
@@ -570,23 +730,20 @@
   if (savedTab === 'leans') showTab('leans');
   renderLeans(EMBEDDED_LEANS);
 
-  const GENERATED_AT_ISO = '2026-11-30T08:22:59.181920';
-  const STALE_HOURS = 36;  // run_daily.py runs once a day -- this allows one missed day before flagging, catches two
+  const GENERATED_AT_ISO = '2026-11-30T09:00:24.742200';
+  const STALE_HOURS = 36;  // updates once a day: allows one missed day before flagging
 
   const statusPill = document.getElementById('statusPill');
   const statusText = document.getElementById('statusText');
   if (EMBEDDED_PICKS.length) {
     const hoursSinceGenerated = (Date.now() - new Date(GENERATED_AT_ISO)) / 3.6e6;
     if (hoursSinceGenerated > STALE_HOURS) {
-      // The automation may have silently stopped -- this is the one
-      // thing on the page meant to be checked without having to remember
-      // to look at daily_run_log.log. No live viewers besides the owner
-      // right now, so a blunt warning here is fine.
       statusPill.classList.add('stale');
-      statusText.textContent = `⚠ Not updated in ${Math.floor(hoursSinceGenerated / 24)}+ day(s)`;
+      const days = Math.floor(hoursSinceGenerated / 24);
+      statusText.textContent = `Last updated ${days} day${days === 1 ? '' : 's'} ago`;
     } else {
       statusPill.classList.add('live');
-      statusText.textContent = 'Live season data';
+      statusText.textContent = 'Live · updated daily';
     }
     render(EMBEDDED_PICKS, false);
   } else {
