@@ -66,6 +66,8 @@
     overflow-x: hidden;
   }
   a { color: var(--accent); }
+  a.team-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  a.team-link:hover { color: var(--accent); text-decoration-color: currentColor; }
   img { max-width: 100%; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
 
@@ -251,8 +253,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
         <span>Follow @EdgeFinderCBB</span>
       </a>
+      <a class="pill" href="team.html" style="text-decoration:none">Team pages &rarr;</a>
       <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Checking&hellip;</span></span>
-      <span class="synced-at mono" id="syncedAt">updated Dec 4, 2026 8:01 AM</span>
+      <span class="synced-at mono" id="syncedAt">updated Dec 4, 2026 10:54 AM</span>
     </div>
   </header>
 
@@ -426,7 +429,7 @@
   </div>
 
   <footer class="foot">
-    <p>EdgeFinder &middot; updated daily &middot; last update Dec 4, 2026 8:01 AM. Results are shown in units (1 unit = one standard bet) and assume &minus;110 odds.</p>
+    <p>EdgeFinder &middot; updated daily &middot; last update Dec 4, 2026 10:54 AM. Results are shown in units (1 unit = one standard bet) and assume &minus;110 odds.</p>
     <p class="rg"><strong>For entertainment and information only.</strong> Nothing here is financial or betting advice, and past results don&rsquo;t guarantee future ones. Sports betting involves risk; never bet more than you can afford to lose. You must be 21+ (or the legal age where you live) to bet. If you or someone you know has a gambling problem, call <a href="tel:+18004262537">1-800-GAMBLER</a> or visit <a href="https://www.1800gambler.net/" target="_blank" rel="noopener">1800gambler.net</a>.</p>
   </footer>
 </div>
@@ -451,6 +454,9 @@
 
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dayOf = (d) => String(d).slice(0, 10);
+  // Team pages (team.html#slug). Must match slug() in team_pages.py.
+  const teamSlug = (n) => String(n).toLowerCase().replace(/[.'’()&]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const teamLink = (n) => `<a class="team-link" href="team.html#${teamSlug(n)}">${esc(n)}</a>`;
   const fmtDate = (iso) => {
     const d = new Date(dayOf(iso) + 'T00:00:00');
     return isNaN(d) ? esc(iso) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -629,7 +635,7 @@
     // "Today" = the date this page was generated, not the newest date in the
     // data, so yesterday's picks never show as today's. Example mode uses the
     // latest sample date.
-    const runDate = '2026-12-04T08:01:26.333943'.slice(0, 10);
+    const runDate = '2026-12-04T10:54:29.503702'.slice(0, 10);
     const latestDate = sorted.length ? dayOf(sorted[sorted.length - 1].date) : null;
     const todayDate = isExample ? latestDate : runDate;
     const today = picks.filter(p => dayOf(p.date) === todayDate);
@@ -637,7 +643,7 @@
     document.getElementById('pickList').innerHTML = today.length ? today.map(p => `
       <div class="pick-card">
         <div class="matchup">${esc(p.pick)} <span class="spread mono">${fmtSpread(p.pick_spread)}</span>${p.best_book ? ` <span class="book">@ ${esc(p.best_book)}</span>` : ''}</div>
-        <div class="line"><span>${esc(p.team)} vs ${esc(p.opp)}</span><span class="mono">Edge ${edgeOf(p).toFixed(1)} pts &middot; ${stakeOf(p).toFixed(2)}u</span></div>
+        <div class="line"><span>${teamLink(p.team)} vs ${teamLink(p.opp)}</span><span class="mono">Edge ${edgeOf(p).toFixed(1)} pts &middot; ${stakeOf(p).toFixed(2)}u</span></div>
         ${p.why_short ? `<div class="why"><b>WHY</b>${esc(p.why_short)}</div>` : ''}
       </div>`).join('') : '<div class="chart-empty">No official picks today. The model only bets when its edge clears 4 points, and today nothing did.</div>';
 
@@ -652,7 +658,7 @@
     document.getElementById('historyBody').innerHTML = picks.length ? [...picks].sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date))).map(p => `
       <tr>
         <td class="mono date-cell">${fmtDate(p.date)}</td>
-        <td>${esc(p.team)} vs ${esc(p.opp)}</td>
+        <td>${teamLink(p.team)} vs ${teamLink(p.opp)}</td>
         <td${p.why_short ? ` title="Why: ${esc(p.why_short)}"` : ''}><strong>${esc(p.pick)}</strong> <span class="mono">${fmtSpread(p.pick_spread)}</span>${p.best_book ? ` <span class="book">${esc(p.best_book)}</span>` : ''}</td>
         <td class="num-cell">${edgeOf(p).toFixed(1)}</td>
         <td class="num-cell">${stakeOf(p).toFixed(2)}u</td>
@@ -723,7 +729,7 @@
         const [cls, label] = strength(g);
         return `<tr class="${cls === 'slight' ? 'lean-slight' : ''}">
           <td><strong>${esc(g.lean)}</strong> <span class="mono">${fmtSpread(g.lean_spread)}</span></td>
-          <td>${esc(g.team)} vs ${esc(g.opp)}</td>
+          <td>${teamLink(g.team)} vs ${teamLink(g.opp)}</td>
           <td class="num-cell">${esc(g.team)} ${fmtSpread(g.spread)}</td>
           <td>${modelSays(g)}</td>
           <td class="num-cell">${Math.abs(g.disagreement).toFixed(1)}</td>
@@ -756,7 +762,7 @@
   if (savedTab === 'leans') showTab('leans');
   renderLeans(EMBEDDED_LEANS);
 
-  const GENERATED_AT_ISO = '2026-12-04T08:01:26.333943';
+  const GENERATED_AT_ISO = '2026-12-04T10:54:29.503702';
   const STALE_HOURS = 36;  // updates once a day: allows one missed day before flagging
 
   const statusPill = document.getElementById('statusPill');
