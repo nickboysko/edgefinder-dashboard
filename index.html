@@ -183,6 +183,32 @@
   .highlight-banner strong { color: var(--text-primary); font-family: "IBM Plex Mono", monospace; }
   .highlight-icon { font-size: 16px; }
 
+  /* Optional email signup (added 2026-12-04). Never blocks anything: one
+     dismissible card under today's picks + a footer link. */
+  .signup {
+    margin-top: 14px; border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
+    border-radius: 9px; padding: 12px 14px; position: relative;
+    background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  }
+  .signup h3 { margin: 0 0 2px; font-size: 14.5px; padding-right: 64px; }
+  .signup p { margin: 0 0 10px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+  .signup form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .signup input[type=email] {
+    flex: 1 1 180px; min-width: 0; padding: 8px 11px; font-size: 14px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text-primary);
+  }
+  .signup button[type=submit] {
+    padding: 8px 14px; font-size: 13.5px; font-weight: 600; border-radius: 7px; border: 0; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .signup .dismiss {
+    position: absolute; top: 8px; right: 10px; border: 0; background: none; cursor: pointer;
+    font-size: 12px; color: var(--text-muted); padding: 4px;
+  }
+  .signup .dismiss:hover { color: var(--text-primary); }
+  .signup .thanks { font-size: 13.5px; color: var(--good); font-weight: 600; margin: 0; }
+  .foot-signup { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+
   .tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .tab {
     appearance: none; background: none; border: none; cursor: pointer; white-space: nowrap;
@@ -255,7 +281,7 @@
       </a>
       <a class="pill" href="team.html" style="text-decoration:none">Team pages &rarr;</a>
       <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Checking&hellip;</span></span>
-      <span class="synced-at mono" id="syncedAt">updated Dec 4, 2026 10:54 AM</span>
+      <span class="synced-at mono" id="syncedAt">updated Dec 4, 2026 11:39 AM</span>
     </div>
   </header>
 
@@ -321,6 +347,18 @@
       </div>
       <div class="panel-body">
         <div class="pick-list" id="pickList"></div>
+        <div class="signup" id="signupCard" hidden>
+          <button type="button" class="dismiss" id="signupDismiss" aria-label="Hide the email signup">No thanks &times;</button>
+          <div id="signupFormWrap">
+            <h3>Get the picks by email</h3>
+            <p>Optional and free. Picks and model notes in your inbox. Unsubscribe anytime.</p>
+            <form id="signupForm" method="post" action="https://app.kit.com/forms/10284868/subscriptions" target="_blank">
+              <input type="email" name="email_address" id="signupEmail" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+              <button type="submit">Sign up</button>
+            </form>
+          </div>
+          <p class="thanks" id="signupThanks" hidden>You&rsquo;re in. Check your inbox to confirm.</p>
+        </div>
       </div>
     </div>
 
@@ -429,7 +467,7 @@
   </div>
 
   <footer class="foot">
-    <p>EdgeFinder &middot; updated daily &middot; last update Dec 4, 2026 10:54 AM. Results are shown in units (1 unit = one standard bet) and assume &minus;110 odds.</p>
+    <p>EdgeFinder &middot; updated daily &middot; last update Dec 4, 2026 11:39 AM<span id="footSignup" hidden> &middot; <button type="button" class="foot-signup" id="footSignupBtn">Free email list</button></span>. Results are shown in units (1 unit = one standard bet) and assume &minus;110 odds.</p>
     <p class="rg"><strong>For entertainment and information only.</strong> Nothing here is financial or betting advice, and past results don&rsquo;t guarantee future ones. Sports betting involves risk; never bet more than you can afford to lose. You must be 21+ (or the legal age where you live) to bet. If you or someone you know has a gambling problem, call <a href="tel:+18004262537">1-800-GAMBLER</a> or visit <a href="https://www.1800gambler.net/" target="_blank" rel="noopener">1800gambler.net</a>.</p>
   </footer>
 </div>
@@ -635,7 +673,7 @@
     // "Today" = the date this page was generated, not the newest date in the
     // data, so yesterday's picks never show as today's. Example mode uses the
     // latest sample date.
-    const runDate = '2026-12-04T10:54:29.503702'.slice(0, 10);
+    const runDate = '2026-12-04T11:39:08.725112'.slice(0, 10);
     const latestDate = sorted.length ? dayOf(sorted[sorted.length - 1].date) : null;
     const todayDate = isExample ? latestDate : runDate;
     const today = picks.filter(p => dayOf(p.date) === todayDate);
@@ -746,6 +784,38 @@
     document.getElementById('followLink').hidden = false;
   }
 
+  // Optional email signup: only when a list is configured. "No thanks" hides
+  // the card for good on this device; the footer link brings it back.
+  const SIGNUP_ACTION = 'https://app.kit.com/forms/10284868/subscriptions';
+  if (SIGNUP_ACTION && SIGNUP_ACTION.indexOf('__') !== 0) {
+    const card = document.getElementById('signupCard');
+    const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const showThanks = () => {
+      document.getElementById('signupFormWrap').hidden = true;
+      document.getElementById('signupThanks').hidden = false;
+    };
+    if (read('emailSignup') === 'joined') showThanks();
+    card.hidden = read('emailSignup') === 'dismissed' || read('emailSignup') === 'joined';
+    document.getElementById('footSignup').hidden = false;
+    document.getElementById('signupDismiss').addEventListener('click', () => {
+      card.hidden = true;
+      store('emailSignup', 'dismissed');
+    });
+    document.getElementById('signupForm').addEventListener('submit', () => {
+      // The form opens the list's own confirm page in a new tab; this page stays put.
+      store('emailSignup', 'joined');
+      setTimeout(showThanks, 0);
+    });
+    document.getElementById('footSignupBtn').addEventListener('click', () => {
+      showTab('tracker');
+      card.hidden = false;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const input = document.getElementById('signupEmail');
+      if (input && !document.getElementById('signupFormWrap').hidden) input.focus({ preventScroll: true });
+    });
+  }
+
   // Tabs, remembered per viewer when storage is available.
   const tabs = { tracker: ['tabTracker', 'viewTracker'], leans: ['tabLeans', 'viewLeans'] };
   const showTab = (name) => {
@@ -762,7 +832,7 @@
   if (savedTab === 'leans') showTab('leans');
   renderLeans(EMBEDDED_LEANS);
 
-  const GENERATED_AT_ISO = '2026-12-04T10:54:29.503702';
+  const GENERATED_AT_ISO = '2026-12-04T11:39:08.725112';
   const STALE_HOURS = 36;  // updates once a day: allows one missed day before flagging
 
   const statusPill = document.getElementById('statusPill');
