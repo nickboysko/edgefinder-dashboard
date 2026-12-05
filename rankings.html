@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model rankings vs AP poll | EdgeFinder</title>
+<meta name="description" content="The EdgeFinder model's own college basketball ranking, every team it rates, next to the AP Top 25.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EdgeFinder">
+<meta property="og:url" content="https://nickboysko.github.io/edgefinder-dashboard/rankings.html">
+<meta property="og:title" content="The model's Top 25 vs the AP poll | EdgeFinder">
+<meta property="og:description" content="Where the numbers and the voters disagree: every team the EdgeFinder model rates, next to its AP rank. Updated daily.">
+<meta property="og:image" content="https://nickboysko.github.io/edgefinder-dashboard/og/rankings.png">
+<meta property="og:image:width" content="1800">
+<meta property="og:image:height" content="945">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The model's Top 25 vs the AP poll | EdgeFinder">
+<meta name="twitter:description" content="Where the numbers and the voters disagree: every team the EdgeFinder model rates, next to its AP rank. Updated daily.">
+<meta name="twitter:image" content="https://nickboysko.github.io/edgefinder-dashboard/og/rankings.png">
+<meta name="twitter:site" content="@EdgeFinderCBB">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1320" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E %3Crect width='400' height='400' fill='%230e1320'/%3E %3Ccircle cx='200' cy='196' r='118' fill='%23eef1f8'/%3E %3Cg fill='none' stroke='%230e1320' stroke-width='11' stroke-linecap='round'%3E %3Cpath d='M82 196h236'/%3E%3Cpath d='M200 78v236'/%3E %3Cpath d='M118 112c34 40 34 128 0 168'/%3E%3Cpath d='M282 112c-34 40-34 128 0 168'/%3E %3C/g%3E %3Cg stroke-linecap='round' stroke-linejoin='round' fill='none'%3E %3Cpath d='M78 300l78-72 46 34 104-104' stroke='%230e1320' stroke-width='46'/%3E %3Cpath d='M78 300l78-72 46 34 104-104' stroke='%23d9a441' stroke-width='26'/%3E %3C/g%3E %3Cpath d='M336 128l-6 82-76-76z' fill='%23d9a441' stroke='%230e1320' stroke-width='10' stroke-linejoin='round'/%3E %3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f5f8; --surface: #ffffff; --surface-2: #eaeef5; --line: #dfe4ee;
+    --text-primary: #12172a; --text-secondary: #4c5568; --text-muted: #6f7a8e;
+    --accent: #a86c14; --accent-ink: #ffffff; --good: #16866e; --critical: #d0412d; --model: #4f6bb0;
+    --shadow: 0 1px 2px rgba(18,23,42,0.06), 0 8px 24px -12px rgba(18,23,42,0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1320; --surface: #171e2e; --surface-2: #1e2637; --line: rgba(255,255,255,0.09);
+      --text-primary: #eef1f8; --text-secondary: #a9b2c6; --text-muted: #7f88a2;
+      --accent: #d9a441; --accent-ink: #14100a; --good: #34b895; --critical: #ef6b58; --model: #7893d6;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: "Barlow", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 48px; }
+  .display { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 700; letter-spacing: 0.01em; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .muted { color: var(--text-muted); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .back { text-decoration: none; font-weight: 600; font-size: 14px; }
+  .search { position: relative; flex: 1 1 240px; max-width: 360px; }
+  .search input { width: 100%; font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text-primary); }
+  .results { position: absolute; z-index: 5; left: 0; right: 0; top: 44px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow); max-height: 320px; overflow-y: auto; }
+  .results a { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; text-decoration: none; color: var(--text-primary); font-size: 14.5px; }
+  .results a:hover, .results a.active { background: var(--surface-2); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 14px; min-width: 0; }
+  .panel-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .panel-head h2 { font-size: 19px; margin: 0; }
+  .panel-body { padding: 14px 16px 16px; }
+  .note { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; line-height: 1.5; }
+  .team-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .team-head h1 { font-size: 40px; line-height: 1; margin: 2px 0 6px; }
+  .team-head .sub { color: var(--text-secondary); font-size: 14.5px; }
+  .top-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  .hero { padding: 18px 18px 16px; }
+  .hero .big { font-size: 64px; line-height: 1; margin: 6px 0 8px; }
+  .hero p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+  .hero .warn { margin-top: 8px; font-size: 13px; color: var(--text-muted); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
+  .tile .num { font-size: 26px; line-height: 1.1; margin-top: 6px; white-space: nowrap; }
+  .tile .s { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .tonight { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; }
+  .tonight .m { font-size: 17px; font-weight: 600; margin: 3px 0; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-secondary); background: var(--surface-2); white-space: nowrap; }
+  .chip.pick { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  svg.tl { display: block; }
+  svg.tl .g { cursor: pointer; }
+  .detail { min-height: 40px; margin-top: 8px; padding: 9px 12px; border-radius: 9px; background: var(--surface-2); font-size: 13.5px; color: var(--text-secondary); line-height: 1.45; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .ff-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 104px; gap: 10px; align-items: center; font-size: 13.5px; margin: 9px 0; }
+  .bar { height: 8px; border-radius: 4px; background: var(--surface-2); position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--model); }
+  .ff-row .v { text-align: right; white-space: nowrap; font-size: 12.5px; color: var(--text-secondary); }
+  .summary { font-size: 14.5px; line-height: 1.5; margin: 0 0 6px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td.r, th.r { text-align: right; }
+  .pos { color: var(--good); } .neg { color: var(--critical); }
+  .team-list a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text-primary); }
+  .team-list a:hover { background: var(--surface-2); }
+  .today-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .today-chips a { text-decoration: none; }
+  footer { margin-top: 24px; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  @media (max-width: 760px) {
+    .top-grid, .two { grid-template-columns: minmax(0, 1fr); }
+    .team-head h1 { font-size: 34px; }
+    .hero .big { font-size: 56px; }
+    .ff-row { grid-template-columns: minmax(0, 112px) minmax(0, 1fr) 96px; font-size: 13px; }
+  }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--surface); }
+  .seg button { font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 12px; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  th.sort { cursor: pointer; user-select: none; }
+  th.sort.on { color: var(--text-primary); }
+  td.team a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
+  td.team a:hover { color: var(--accent); }
+  td.rk { font-weight: 600; width: 1%; }
+  .gapbar { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 120px; }
+  .gapbar i { display: inline-block; height: 7px; border-radius: 4px; }
+  .gapbar .pos-b { background: var(--good); } .gapbar .neg-b { background: var(--critical); }
+  .nr { color: var(--text-muted); }
+  .movers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  .mover { display: grid; grid-template-columns: minmax(0, 1fr) 56px 64px 52px; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; align-items: center; }
+  .mover:last-child { border-bottom: 0; }
+  .mover a { color: var(--text-primary); text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mover .r { text-align: right; }
+  .mover.h { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; padding-top: 0; }
+  @media (max-width: 760px) {
+    .movers { grid-template-columns: minmax(0, 1fr); }
+    .hide-sm { display: none; }
+    .gapbar { min-width: 0; } .gapbar i { display: none; }
+  }
+
+  .site-nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line); }
+  .site-nav .in { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 58px; display: flex; align-items: center; gap: 28px; }
+  .site-nav .wm { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.01em;
+    color: var(--text-primary); text-decoration: none; line-height: 1; flex: none; }
+  .site-nav .wm b { color: var(--accent); font-weight: 700; }
+  .site-nav .links { display: flex; gap: 4px; flex: 1; min-width: 0; }
+  .site-nav .links a { position: relative; text-decoration: none; color: var(--text-secondary); font-weight: 600; font-size: 14.5px;
+    padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
+  .site-nav .links a:hover { color: var(--text-primary); background: var(--surface-2, rgba(127,127,127,0.1)); }
+  .site-nav .links a.on { color: var(--text-primary); }
+  .site-nav .links a.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -10px; height: 2px;
+    border-radius: 2px; background: var(--accent); }
+  .site-nav .links .s { display: none; }
+  .site-nav .x { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; flex: none;
+    padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    background: var(--text-primary); color: var(--bg); }
+  .site-nav .x:hover { opacity: 0.88; }
+  .site-nav .x svg { width: 14px; height: 14px; fill: currentColor; }
+  @media (max-width: 760px) {
+    .site-nav .in { height: auto; flex-wrap: wrap; gap: 0; padding: 10px 14px 0; }
+    .site-nav .wm { font-size: 24px; flex: 1; }
+    .site-nav .x { padding: 6px 11px; font-size: 12.5px; }
+    .site-nav .x .t { display: none; }
+    .site-nav .links { order: 3; flex: 1 0 100%; justify-content: space-between; margin-top: 6px; gap: 0; }
+    .site-nav .links a { padding: 10px 6px 12px; font-size: 14.5px; border-radius: 0; flex: 1; text-align: center; }
+    .site-nav .links a:hover { background: none; }
+    .site-nav .links a.on::after { left: 18%; right: 18%; bottom: -1px; }
+    .site-nav .links .l { display: none; }
+    .site-nav .links .s { display: inline; }
+  }
+
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><div class="in"><a class="wm" href="index.html">Edge<b>Finder</b></a><div class="links"><a href="index.html"><span class="l">Picks</span><span class="s">Picks</span></a><a href="rankings.html" class="on" aria-current="page"><span class="l">Model Top 25</span><span class="s">Top 25</span></a><a href="matchup.html"><span class="l">Matchup Tool</span><span class="s">Matchups</span></a><a href="team.html"><span class="l">Team Pages</span><span class="s">Teams</span></a></div><a class="x" id="followLink" href="https://x.com/EdgeFinderCBB" target="_blank" rel="noopener" aria-label="Follow @EdgeFinderCBB on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="t">Follow @EdgeFinderCBB</span></a></div></nav><script>
+  window.goatcounter = { path: function () { return location.pathname + location.hash; } };
+  (function () {
+    var count = function (o) { try { window.goatcounter.count(o); } catch (e) {} };
+    window.addEventListener('hashchange', function () { count({ path: location.pathname + location.hash }); });
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('#followLink, [data-goto="leans"]');
+      if (t) count({ path: t.id === 'followLink' ? 'click-follow-x' : 'click-see-leans', event: true });
+    });
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'signupForm') count({ path: 'email-signup', event: true });
+    });
+  })();
+</script>
+<script data-goatcounter="https://edgefindercbb.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<div class="wrap">
+  <div class="team-head"><div>
+    <div class="eyebrow" id="eyebrow">Model rankings</div>
+    <h1 class="display">The model&rsquo;s Top 25 vs the AP poll</h1>
+    <div class="sub" id="sub"></div>
+  </div></div>
+
+  <div class="movers" id="movers">
+    <section class="panel"><div class="panel-head"><h2 class="display pos">Model is higher on</h2><span class="muted" style="font-size:12.5px">than the AP poll</span></div><div class="panel-body" id="higher"></div></section>
+    <section class="panel"><div class="panel-head"><h2 class="display neg">Model is lower on</h2><span class="muted" style="font-size:12.5px">than the AP poll</span></div><div class="panel-body" id="lower"></div></section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2 class="display">Full ranking</h2><span class="muted" style="font-size:12.5px" id="count"></span></div>
+    <div class="panel-body">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Which teams">
+          <button id="fTop" aria-pressed="true">Top 25s</button>
+          <button id="fAll" aria-pressed="false">All teams</button>
+        </div>
+        <span class="muted" style="font-size:12.5px">Tap a column to sort</span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th class="sort r" data-k="model">Model</th>
+          <th>Team</th>
+          <th class="sort r" data-k="rating">Rating</th>
+          <th class="sort r" data-k="ap">AP</th>
+          <th class="sort r" data-k="gap">Difference</th>
+          <th class="sort r hide-sm" data-k="bart">Torvik</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="note"><strong>Rating</strong> = how many points the model expects the team to beat an average team from this group by on a neutral floor, using the same model and inputs as the picks (team quality, Four Factors, recent form). <strong>Difference</strong> = AP rank minus model rank: green means the model has them higher than the AP voters, red lower. Teams outside the AP Top 25 count as #26. <strong>Torvik</strong> = Barttorvik rank, for reference.</p>
+    </div>
+  </section>
+
+  <footer>Updated Dec 5, 2026 9:03 AM. The model ranking updates every morning; the AP poll comes out Mondays. Display only: the official picks are on the <a href="index.html">main page</a>.</footer>
+</div>
+
+<script>
+(function () {
+  const DATA = {"date":"2026-12-05","n":100,"poll":{"date":"2026-11-30","week":5},"teams":[{"team":"Houston","slug":"houston","model":1,"rating":12.2,"bart":1,"ap":1,"gap":0},{"team":"Illinois","slug":"illinois","model":2,"rating":10.3,"bart":2,"ap":4,"gap":2},{"team":"Duke","slug":"duke","model":3,"rating":8.2,"bart":4,"ap":13,"gap":10},{"team":"Arizona","slug":"arizona","model":4,"rating":7.6,"bart":5,"ap":6,"gap":2},{"team":"Kansas","slug":"kansas","model":5,"rating":7.5,"bart":3,"ap":10,"gap":5},{"team":"St. John's","slug":"st-johns","model":6,"rating":7.0,"bart":8,"ap":15,"gap":9},{"team":"Virginia","slug":"virginia","model":7,"rating":6.9,"bart":10,"ap":2,"gap":-5},{"team":"Connecticut","slug":"connecticut","model":8,"rating":6.8,"bart":15,"ap":16,"gap":8},{"team":"Vanderbilt","slug":"vanderbilt","model":9,"rating":6.5,"bart":6,"ap":12,"gap":3},{"team":"Miami FL","slug":"miami-fl","model":10,"rating":6.4,"bart":7,"ap":20,"gap":10},{"team":"Texas Tech","slug":"texas-tech","model":11,"rating":6.0,"bart":13,"ap":9,"gap":-2},{"team":"Florida","slug":"florida","model":12,"rating":6.0,"bart":9,"ap":3,"gap":-9},{"team":"Louisville","slug":"louisville","model":13,"rating":5.7,"bart":12,"ap":7,"gap":-6},{"team":"Gonzaga","slug":"gonzaga","model":14,"rating":5.5,"bart":11,"ap":null,"gap":12},{"team":"Texas","slug":"texas","model":15,"rating":5.4,"bart":16,"ap":5,"gap":-10},{"team":"Michigan St.","slug":"michigan-st","model":16,"rating":5.1,"bart":14,"ap":8,"gap":-8},{"team":"Indiana","slug":"indiana","model":17,"rating":4.8,"bart":20,"ap":19,"gap":2},{"team":"UCLA","slug":"ucla","model":18,"rating":4.8,"bart":18,"ap":14,"gap":-4},{"team":"Nebraska","slug":"nebraska","model":19,"rating":4.4,"bart":17,"ap":18,"gap":-1},{"team":"Iowa St.","slug":"iowa-st","model":20,"rating":3.9,"bart":22,"ap":null,"gap":6},{"team":"Mississippi","slug":"mississippi","model":21,"rating":3.6,"bart":19,"ap":23,"gap":2},{"team":"Marquette","slug":"marquette","model":22,"rating":3.6,"bart":30,"ap":null,"gap":4},{"team":"West Virginia","slug":"west-virginia","model":23,"rating":3.6,"bart":25,"ap":null,"gap":3},{"team":"Oklahoma St.","slug":"oklahoma-st","model":24,"rating":3.3,"bart":28,"ap":null,"gap":2},{"team":"Auburn","slug":"auburn","model":25,"rating":2.8,"bart":29,"ap":null,"gap":1},{"team":"Cincinnati","slug":"cincinnati","model":26,"rating":2.7,"bart":33,"ap":null,"gap":null},{"team":"Tennessee","slug":"tennessee","model":27,"rating":2.7,"bart":21,"ap":11,"gap":-16},{"team":"USC","slug":"usc","model":28,"rating":2.7,"bart":23,"ap":22,"gap":-6},{"team":"Iowa","slug":"iowa","model":29,"rating":2.6,"bart":26,"ap":null,"gap":null},{"team":"Utah St.","slug":"utah-st","model":30,"rating":2.6,"bart":24,"ap":null,"gap":null},{"team":"Texas A&M","slug":"texas-am","model":31,"rating":2.6,"bart":31,"ap":null,"gap":null},{"team":"BYU","slug":"byu","model":32,"rating":2.1,"bart":27,"ap":21,"gap":-11},{"team":"Arkansas","slug":"arkansas","model":33,"rating":2.0,"bart":35,"ap":null,"gap":null},{"team":"Baylor","slug":"baylor","model":34,"rating":2.0,"bart":36,"ap":null,"gap":null},{"team":"LSU","slug":"lsu","model":35,"rating":1.6,"bart":32,"ap":17,"gap":-18},{"team":"TCU","slug":"tcu","model":36,"rating":1.6,"bart":45,"ap":null,"gap":null},{"team":"Creighton","slug":"creighton","model":37,"rating":1.5,"bart":39,"ap":null,"gap":null},{"team":"Missouri","slug":"missouri","model":38,"rating":1.5,"bart":38,"ap":null,"gap":null},{"team":"Alabama","slug":"alabama","model":39,"rating":1.5,"bart":40,"ap":24,"gap":-15},{"team":"Michigan","slug":"michigan","model":40,"rating":1.4,"bart":37,"ap":null,"gap":null},{"team":"Virginia Tech","slug":"virginia-tech","model":41,"rating":1.4,"bart":42,"ap":null,"gap":null},{"team":"Ohio St.","slug":"ohio-st","model":42,"rating":1.0,"bart":34,"ap":null,"gap":null},{"team":"N.C. State","slug":"nc-state","model":43,"rating":0.9,"bart":41,"ap":null,"gap":null},{"team":"Saint Mary's","slug":"saint-marys","model":44,"rating":0.1,"bart":47,"ap":null,"gap":null},{"team":"DePaul","slug":"depaul","model":45,"rating":-0.1,"bart":46,"ap":null,"gap":null},{"team":"Xavier","slug":"xavier","model":46,"rating":-0.1,"bart":48,"ap":null,"gap":null},{"team":"Purdue","slug":"purdue","model":47,"rating":-0.4,"bart":43,"ap":null,"gap":null},{"team":"Georgia","slug":"georgia","model":48,"rating":-0.6,"bart":57,"ap":null,"gap":null},{"team":"High Point","slug":"high-point","model":49,"rating":-0.7,"bart":54,"ap":null,"gap":null},{"team":"Oregon","slug":"oregon","model":50,"rating":-0.7,"bart":52,"ap":null,"gap":null},{"team":"North Carolina","slug":"north-carolina","model":51,"rating":-0.8,"bart":50,"ap":null,"gap":null},{"team":"Pittsburgh","slug":"pittsburgh","model":52,"rating":-0.8,"bart":44,"ap":25,"gap":-27},{"team":"San Diego St.","slug":"san-diego-st","model":53,"rating":-1.0,"bart":51,"ap":null,"gap":null},{"team":"VCU","slug":"vcu","model":54,"rating":-1.2,"bart":62,"ap":null,"gap":null},{"team":"Villanova","slug":"villanova","model":55,"rating":-1.3,"bart":53,"ap":null,"gap":null},{"team":"Mississippi St.","slug":"mississippi-st","model":56,"rating":-1.6,"bart":64,"ap":null,"gap":null},{"team":"Kentucky","slug":"kentucky","model":57,"rating":-1.6,"bart":60,"ap":null,"gap":null},{"team":"Florida St.","slug":"florida-st","model":58,"rating":-1.7,"bart":56,"ap":null,"gap":null},{"team":"Notre Dame","slug":"notre-dame","model":59,"rating":-1.8,"bart":59,"ap":null,"gap":null},{"team":"Providence","slug":"providence","model":60,"rating":-1.8,"bart":63,"ap":null,"gap":null},{"team":"Maryland","slug":"maryland","model":61,"rating":-1.9,"bart":70,"ap":null,"gap":null},{"team":"Minnesota","slug":"minnesota","model":62,"rating":-1.9,"bart":49,"ap":null,"gap":null},{"team":"Wisconsin","slug":"wisconsin","model":63,"rating":-2.1,"bart":65,"ap":null,"gap":null},{"team":"Seton Hall","slug":"seton-hall","model":64,"rating":-2.2,"bart":58,"ap":null,"gap":null},{"team":"Saint Louis","slug":"saint-louis","model":65,"rating":-2.4,"bart":67,"ap":null,"gap":null},{"team":"Wichita St.","slug":"wichita-st","model":66,"rating":-2.4,"bart":55,"ap":null,"gap":null},{"team":"Murray St.","slug":"murray-st","model":67,"rating":-2.5,"bart":79,"ap":null,"gap":null},{"team":"Grand Canyon","slug":"grand-canyon","model":68,"rating":-2.6,"bart":61,"ap":null,"gap":null},{"team":"Rutgers","slug":"rutgers","model":69,"rating":-2.8,"bart":66,"ap":null,"gap":null},{"team":"Nevada","slug":"nevada","model":70,"rating":-3.0,"bart":76,"ap":null,"gap":null},{"team":"Arizona St.","slug":"arizona-st","model":71,"rating":-3.1,"bart":74,"ap":null,"gap":null},{"team":"Georgetown","slug":"georgetown","model":72,"rating":-3.1,"bart":77,"ap":null,"gap":null},{"team":"Memphis","slug":"memphis","model":73,"rating":-3.2,"bart":68,"ap":null,"gap":null},{"team":"George Washington","slug":"george-washington","model":74,"rating":-3.3,"bart":71,"ap":null,"gap":null},{"team":"Wyoming","slug":"wyoming","model":75,"rating":-3.3,"bart":73,"ap":null,"gap":null},{"team":"SMU","slug":"smu","model":76,"rating":-3.4,"bart":72,"ap":null,"gap":null},{"team":"New Mexico","slug":"new-mexico","model":77,"rating":-3.4,"bart":78,"ap":null,"gap":null},{"team":"Texas St.","slug":"texas-st","model":78,"rating":-3.5,"bart":75,"ap":null,"gap":null},{"team":"South Carolina","slug":"south-carolina","model":79,"rating":-3.6,"bart":69,"ap":null,"gap":null},{"team":"California","slug":"california","model":80,"rating":-3.8,"bart":81,"ap":null,"gap":null},{"team":"Wake Forest","slug":"wake-forest","model":81,"rating":-3.8,"bart":83,"ap":null,"gap":null},{"team":"Oregon St.","slug":"oregon-st","model":82,"rating":-3.9,"bart":85,"ap":null,"gap":null},{"team":"UCF","slug":"ucf","model":83,"rating":-4.2,"bart":88,"ap":null,"gap":null},{"team":"Syracuse","slug":"syracuse","model":84,"rating":-4.2,"bart":80,"ap":null,"gap":null},{"team":"Oklahoma","slug":"oklahoma","model":85,"rating":-4.3,"bart":91,"ap":null,"gap":null},{"team":"George Mason","slug":"george-mason","model":86,"rating":-4.5,"bart":86,"ap":null,"gap":null},{"team":"Butler","slug":"butler","model":87,"rating":-4.5,"bart":82,"ap":null,"gap":null},{"team":"Boise St.","slug":"boise-st","model":88,"rating":-4.7,"bart":89,"ap":null,"gap":null},{"team":"Santa Clara","slug":"santa-clara","model":89,"rating":-4.8,"bart":84,"ap":null,"gap":null},{"team":"Boston College","slug":"boston-college","model":90,"rating":-5.6,"bart":97,"ap":null,"gap":null},{"team":"UC Santa Barbara","slug":"uc-santa-barbara","model":91,"rating":-5.8,"bart":87,"ap":null,"gap":null},{"team":"South Florida","slug":"south-florida","model":92,"rating":-5.8,"bart":93,"ap":null,"gap":null},{"team":"Wright St.","slug":"wright-st","model":93,"rating":-6.1,"bart":96,"ap":null,"gap":null},{"team":"Colorado","slug":"colorado","model":94,"rating":-6.1,"bart":95,"ap":null,"gap":null},{"team":"Stanford","slug":"stanford","model":95,"rating":-6.2,"bart":94,"ap":null,"gap":null},{"team":"Washington","slug":"washington","model":96,"rating":-6.3,"bart":90,"ap":null,"gap":null},{"team":"Davidson","slug":"davidson","model":97,"rating":-6.5,"bart":92,"ap":null,"gap":null},{"team":"Illinois St.","slug":"illinois-st","model":98,"rating":-6.6,"bart":100,"ap":null,"gap":null},{"team":"Western Kentucky","slug":"western-kentucky","model":99,"rating":-7.0,"bart":98,"ap":null,"gap":null},{"team":"Colorado St.","slug":"colorado-st","model":100,"rating":-7.7,"bart":99,"ap":null,"gap":null}]};
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const link = (t) => `<a href="team.html#${esc(t.slug)}">${esc(t.team)}</a>`;
+  const apTxt = (t) => t.ap ? `#${t.ap}` : '<span class="nr">NR</span>';
+  const sgn = (x) => (x > 0 ? '+' : x < 0 ? '\u2212' : '') + Math.abs(x);
+  const hasPoll = !!DATA.poll;
+  const fmtDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+  document.getElementById('sub').textContent = hasPoll
+    ? `${DATA.n} teams rated by our model, next to the AP poll (week ${DATA.poll.week}, ${fmtDate(DATA.poll.date)}).`
+    : `${DATA.n} teams rated by our model. The AP poll couldn't be loaded today.`;
+  document.getElementById('eyebrow').textContent = `Model rankings \u00b7 ${fmtDate(DATA.date)}`;
+
+  // Biggest disagreements, same rule as the Tuesday post (3+ spots).
+  const withGap = DATA.teams.filter((t) => t.gap !== null && Math.abs(t.gap) >= 3);
+  const higher = withGap.filter((t) => t.gap > 0).sort((a, b) => b.gap - a.gap || a.model - b.model).slice(0, 5);
+  const lower = withGap.filter((t) => t.gap < 0 && t.ap).sort((a, b) => a.gap - b.gap || a.ap - b.ap).slice(0, 5);
+  const moverRows = (list, cls) => '<div class="mover h"><span>Team</span><span class="r">AP</span><span class="r">Model</span><span class="r">Diff</span></div>' +
+    (list.length ? list.map((t) => `<div class="mover">${link(t)}<span class="r mono">${apTxt(t)}</span><span class="r mono">#${t.model}</span><span class="r mono ${cls}">${sgn(t.gap)}</span></div>`).join('')
+                 : '<div class="muted" style="font-size:13.5px;padding-top:8px">No big disagreements right now.</div>');
+  if (hasPoll) {
+    document.getElementById('higher').innerHTML = moverRows(higher, 'pos');
+    document.getElementById('lower').innerHTML = moverRows(lower, 'neg');
+  } else {
+    document.getElementById('movers').hidden = true;
+  }
+
+  let showAll = false, sortKey = 'model', sortDir = 1;
+  const maxGap = Math.max(1, ...DATA.teams.map((t) => Math.abs(t.gap || 0)));
+  const val = (t, k) => {
+    const v = t[k];
+    if (v === null || v === undefined) return sortDir === 1 ? Infinity : -Infinity;
+    return v;
+  };
+  function render() {
+    let list = DATA.teams.filter((t) => showAll || t.model <= 25 || t.ap);
+    list = list.slice().sort((a, b) => {
+      const d = (val(a, sortKey) - val(b, sortKey)) * sortDir;
+      return d || a.model - b.model;
+    });
+    document.getElementById('rows').innerHTML = list.map((t) => {
+      const g = t.gap === null ? '<span class="nr">&ndash;</span>'
+        : `<span class="gapbar"><i class="${t.gap >= 0 ? 'pos-b' : 'neg-b'}" style="width:${Math.round(Math.abs(t.gap) / maxGap * 60)}px"></i><span class="mono ${t.gap > 0 ? 'pos' : t.gap < 0 ? 'neg' : ''}">${sgn(t.gap)}</span></span>`;
+      return `<tr><td class="r rk mono">${t.model}</td><td class="team">${link(t)}</td>` +
+        `<td class="r mono">${t.rating > 0 ? '+' : ''}${t.rating.toFixed(1)}</td><td class="r mono">${apTxt(t)}</td>` +
+        `<td class="r">${g}</td><td class="r mono muted hide-sm">${t.bart ?? '&ndash;'}</td></tr>`;
+    }).join('');
+    document.getElementById('count').textContent = showAll ? `All ${DATA.n} rated teams` : 'Model Top 25 + AP Top 25';
+    document.querySelectorAll('th.sort').forEach((th) => th.classList.toggle('on', th.dataset.k === sortKey));
+  }
+  document.getElementById('fTop').onclick = () => { showAll = false; fTop.setAttribute('aria-pressed', 'true'); fAll.setAttribute('aria-pressed', 'false'); render(); };
+  document.getElementById('fAll').onclick = () => { showAll = true; fAll.setAttribute('aria-pressed', 'true'); fTop.setAttribute('aria-pressed', 'false'); render(); };
+  document.querySelectorAll('th.sort').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    if (sortKey === k) sortDir = -sortDir;
+    else { sortKey = k; sortDir = (k === 'rating' || k === 'gap') ? -1 : 1; }
+    render();
+  }));
+  if (!hasPoll) document.querySelectorAll('[data-k="ap"],[data-k="gap"]').forEach((th) => th.classList.remove('sort'));
+  render();
+})();
+</script>
+</body>
+</html>
